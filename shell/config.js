@@ -1,14 +1,14 @@
 /* Sinh bởi build_app.py. Đừng sửa tay: chạy lại python3 build_app.py. */
 window.LUCAS_APP = {
-  "built": "11:50 26/12/2026",
+  "built": "12:30 26/12/2026",
   "sections": {
     "macbook": {
-      "url": "./macbook/index.html?v=11837151",
+      "url": "./macbook/index.html?v=0ddcfdda",
       "label": "MacBook",
       "pill": "auto"
     },
     "ipad": {
-      "url": "./ipad/index.html?v=4387de7c",
+      "url": "./ipad/index.html?v=a0a31038",
       "label": "iPad",
       "pill": "auto"
     }

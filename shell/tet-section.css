@@ -14,6 +14,6 @@ html.tet .ldm .ldm-shell-row .ldm-music-btn { flex: none; }
 html.tet .ldm.has-music .ldm-music-btn .ldm-ico { width: 24px; height: 24px; }
 
 /* "Bạn đang dùng iPad nào?": the red paper fan behind an ivory card. */
-html.tet .ldm .ldm-pick { background: #b90f1f url("../tet/nen-ngang.webp?v=98d17e91") 50% 50% / cover no-repeat; }
+html.tet .ldm .ldm-pick { background: #b90f1f url("../tet/nen-ngang.webp?v=aba6dab1") 50% 50% / cover no-repeat; }
 html.tet .ldm .ldm-pick-card { background: #fffaf1; box-shadow: inset 0 0 0 1.5px rgba(236, 158, 48, .62), 0 0 0 7px rgba(255, 240, 212, .17), 0 50px 110px -46px rgba(50, 0, 6, .9); }
-@media (max-aspect-ratio: 1/1) { html.tet .ldm .ldm-pick { background-image: url("../tet/nen-doc.webp?v=ae248368"); } }
+@media (max-aspect-ratio: 1/1) { html.tet .ldm .ldm-pick { background-image: url("../tet/nen-doc.webp?v=2a48c4cd"); } }

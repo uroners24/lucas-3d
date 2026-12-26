@@ -20,7 +20,7 @@ html.tet, .tet body, .tet .lx { background: #a30d1b; }
 
 /* ---------- Home: paper fan, silk ribbon ---------- */
 .tet .lx-home {
-  background: #b90f1f url("../tet/nen-ngang.webp?v=98d17e91") 50% 50% / cover no-repeat;
+  background: #b90f1f url("../tet/nen-ngang.webp?v=aba6dab1") 50% 50% / cover no-repeat;
   padding-top: max(16px, env(safe-area-inset-top));
 }
 .tet .lx-light { display: none; }
@@ -89,8 +89,8 @@ html.tet, .tet body, .tet .lx { background: #a30d1b; }
 .tet .lx-card {
   --w: min(43vw, 66vh, 610px);
   --u: calc(var(--w) / 100);
-  --back: url("../tet/bao-cao-sau.webp?v=1843e07b");
-  --front: url("../tet/bao-cao-truoc.webp?v=bd3ebc23");
+  --back: url("../tet/bao-cao-sau.webp?v=e8c0272f");
+  --front: url("../tet/bao-cao-truoc.webp?v=9ec16111");
   flex: none; width: var(--w); height: auto; aspect-ratio: 1200 / 1360; overflow: visible;
   border-radius: 0; background: none; box-shadow: none;
 }
@@ -182,22 +182,23 @@ html.tet, .tet body, .tet .lx { background: #a30d1b; }
 
 /* ---------- Sizes ---------- */
 @media (max-aspect-ratio: 1/1) {
-  .tet .lx-home { background-image: url("../tet/nen-doc.webp?v=ae248368"); }
+  .tet .lx-home { background-image: url("../tet/nen-doc.webp?v=2a48c4cd"); }
   /* room for the goats standing on the first envelope */
   .tet .lx-cards { justify-content: center; gap: 0; padding-top: clamp(44px, 6.4vh, 92px); }
   .tet .lx-card {
     --w: min(90vw, 50vh, 700px);
-    --back: url("../tet/bao-rong-sau.webp?v=64595f19");
-    --front: url("../tet/bao-rong-truoc.webp?v=54a0b99c");
+    --back: url("../tet/bao-rong-sau.webp?v=560a8a5b");
+    --front: url("../tet/bao-rong-truoc.webp?v=2f82d690");
     flex: none; width: var(--w); height: auto; aspect-ratio: 1360 / 1000;
   }
   @supports (width: 1cqh) { .tet .lx-card { --w: min(100cqw, 66.8cqh, 720px); } }
   .tet .lx-card-art, .tet .lx-card-ipad .lx-card-art { left: 22%; right: 22%; top: 11%; height: 55%; }
-  .tet .lx-card-text { left: 8.5%; right: 8.5%; bottom: 8.5%; }
+  /* centred between the two foil lines of the wide envelope */
+  .tet .lx-card-text { left: 8.5%; right: 8.5%; bottom: 13%; }
   .tet .lx-card-k { font-size: max(11px, calc(var(--u) * 2.15)); }
   .tet .lx-card-t { font-size: calc(var(--u) * 6.6); }
   .tet .lx-card-d { font-size: max(12px, calc(var(--u) * 2.45)); }
-  .tet .lx-card-go { right: 8.5%; bottom: calc(var(--u) * 9.8); width: max(44px, calc(var(--u) * 8.6)); height: max(44px, calc(var(--u) * 8.6)); }
+  .tet .lx-card-go { right: 8.5%; bottom: calc(var(--u) * 13.1); width: max(44px, calc(var(--u) * 8.6)); height: max(44px, calc(var(--u) * 8.6)); }
 }
 @media (max-width: 640px) {
   .tet .lx-home { --pad-x: 14px; }
@@ -206,6 +207,14 @@ html.tet, .tet body, .tet .lx { background: #a30d1b; }
   .tet .lx-game.lx-tet-music { width: 44px; }
   .tet .lx-title { font-size: clamp(25px, 7.4vw, 34px); }
   .tet .lx-sub { font-size: 14px; }
+  .tet .lx-card-go { bottom: calc(13% + 18px); }
+}
+/* A phone with the browser bars showing: the envelopes are too small for the description line, the name and the arrow share one row. */
+@media (max-aspect-ratio: 1/1) {
+  @container (max-height: 500px) {
+    .tet .lx-card-d { display: none; }
+    .tet .lx-card-go { bottom: calc(13% + var(--u) * 3.76 - 15px); }
+  }
 }
 /* A phone held sideways: one line of title beside the brand, the envelopes get the height. */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
