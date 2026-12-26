@@ -1,0 +1,202 @@
+/* Lucas 3D (app gộp), vỏ app: ghép màn hình đầu, các phần, nút đổi máy dự phòng, trò chơi, phim TVC và tự về màn hình đầu.
+   ?debug=1 mở window.lucasShell (trạng thái, nhật ký thời gian, mở / về / trò chơi) cho QC. */
+(function (w, d) {
+  "use strict";
+  var LS = w.LucasShell;
+  var cfg = LS.cfg;
+  var PILL_HIDE_MS = 320;
+  var PILL_TRACK_MS = 1500;
+
+  function byId(id) { return d.getElementById(id); }
+
+  var ui = {
+    root: byId("lx"),
+    home: byId("lx-home"),
+    stage: byId("lx-stage"),
+    veil: byId("lx-veil"),
+    veilText: byId("lx-veil-t"),
+    pill: byId("lx-pill"),
+    gameButton: byId("lx-game-btn"),
+    gameBox: byId("lx-gamebox"),
+    gameLabel: byId("lx-game-label"),
+    gameTitle: byId("lx-game-title"),
+    videoButton: byId("lx-video-btn"),
+    videoBox: byId("lx-video")
+  };
+  var pillTimer = 0;
+  var pillTrack = 0;
+  var idle = null;
+  var kiosk = null;
+  var video = null;
+
+  // Cache bytes only. No hidden WebGL contexts, stock requests or video downloads.
+  // The foreground viewer can use the same in-flight HTTP request as the home page.
+  function warmHome() {
+    var net = w.navigator.connection;
+    if (!w.fetch || !w.AbortController || cfg.kioskBackSec || !/^https?:$/.test(w.location.protocol)) return;
+    if (net && (net.saveData || /2g|3g/.test(net.effectiveType))) return;
+    var files = ["./macbook/assets/three-r149.min.js", cfg.scripts.ipad, cfg.scripts.macbook, "./macbook/models/air13.bin"];
+    function fetchNext() {
+      if (!files.length || d.hidden || !home.visible() || showing() || game.isOpen()) return;
+      var file = files.shift();
+      if (!file || !/^\.\/(ipad|macbook)\//.test(file)) return;
+      var control = new w.AbortController();
+      var timer = setTimeout(function () { control.abort(); }, 15000);
+      w.fetch(file, {signal: control.signal, priority: "low", mode: "same-origin"}).then(function (res) {
+        if (!res.ok) throw new Error("skip");
+        return res.blob();
+      }).then(function () {
+        clearTimeout(timer);
+        setTimeout(fetchNext, 120);
+      }).catch(function () { clearTimeout(timer); });
+    }
+    setTimeout(fetchNext, 650);
+  }
+
+  function setVeil(on, label) {
+    if (on && label) ui.veilText.textContent = "Đang mở " + label + "…";
+    ui.veil.classList.toggle("is-on", !!on);
+    ui.veil.setAttribute("aria-hidden", on ? "false" : "true");
+  }
+
+  /* "auto": ngay dưới khối tên máy của phần đang mở (.ldm-identity, cùng origin nên đọc được), để không đè thanh
+     nút dưới đáy của app; khối tên bị ẩn (phim, màn hẹp) thì về góc dưới trái. Đo lại mỗi PILL_TRACK_MS. */
+  function titleAnchor(frame) {
+    try {
+      var host = frame.contentDocument ? frame.contentDocument.querySelector(".ldm-identity") : null;
+      var r = host ? host.getBoundingClientRect() : null;
+      return r && r.height > 0 && r.bottom < w.innerHeight * 0.5 ? { top: Math.round(r.bottom + 12), left: Math.round(r.left) } : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function placePill(spot, frame) {
+    var at = spot === "auto" && frame ? titleAnchor(frame) : null;
+    ui.pill.classList.toggle("at-auto", !!at);
+    ui.pill.style.top = at ? at.top + "px" : "";
+    ui.pill.style.left = at ? at.left + "px" : "";
+  }
+
+  function setPill(spot, frame) {
+    clearTimeout(pillTimer);
+    clearInterval(pillTrack);
+    if (!spot) {
+      ui.pill.classList.remove("is-on");
+      pillTimer = setTimeout(function () { ui.pill.hidden = true; }, PILL_HIDE_MS);
+      return;
+    }
+    var wasOn = !ui.pill.hidden && ui.pill.classList.contains("is-on");
+    ui.pill.className = "lx-pill at-" + (spot === "auto" ? "bl" : spot) + (wasOn ? " is-on" : "");
+    placePill(spot, frame);
+    if (spot === "auto") pillTrack = setInterval(function () { placePill(spot, frame); }, PILL_TRACK_MS);
+    ui.pill.hidden = false;
+    w.requestAnimationFrame(function () { ui.pill.classList.add("is-on"); });
+  }
+
+  var sections = LS.createSections({
+    cfg: cfg,
+    stage: ui.stage,
+    veil: setVeil,
+    pill: setPill,
+    goHome: goHome,
+    onLoad: function (name, frame) {
+      if (idle) idle.watch(frame);
+      if (kiosk) kiosk.watch(frame);
+      if (video) LS.attachVideoButton(frame, function () { video.open(name); });
+    }
+  });
+  var game = LS.createGame({
+    cfg: cfg,
+    box: ui.gameBox,
+    button: ui.gameButton,
+    label: ui.gameLabel,
+    title: ui.gameTitle
+  });
+  var home = LS.bindHome({
+    root: ui.home,
+    onPrepare: function (name) { if (!game.isOpen()) sections.prepare(name); },
+    onPick: pick
+  });
+  idle = LS.createIdle({
+    seconds: cfg.idleHomeSec,
+    active: function () { return !!sections.active() && !showing(); },
+    onIdle: goHome
+  });
+
+  function showing() { return !!video && video.isOpen(); }
+
+  /* Films of the "Video" button. ?tvc=1 (the screen hanging at the counter): they start by themselves, and again when
+     somebody closed them and nobody has touched the app for a while. */
+  if (cfg.videos.length) {
+    video = LS.createVideo({
+      box: ui.videoBox,
+      films: cfg.videos,
+      onOpen: function () {
+        ui.root.classList.add("is-video");
+        sections.hold(true);
+      },
+      onClose: function () {
+        ui.root.classList.remove("is-video");
+        sections.hold(d.hidden);
+        idle.bump();
+        if (kiosk) kiosk.bump();
+      }
+    });
+    ui.videoButton.hidden = false;
+    ui.videoButton.addEventListener("click", function () { video.open(""); });
+    if (cfg.kioskBackSec > 0) {
+      kiosk = LS.createIdle({
+        seconds: cfg.kioskBackSec,
+        active: function () { return !showing() && !game.isOpen() && !sections.playing(); },
+        onIdle: function () { video.open(sections.active() || ""); }
+      });
+      video.open("");
+    }
+  }
+
+  function pick(name, tapAt) {
+    if (game.isOpen() || !cfg.sections[name]) return false;
+    home.hide();
+    idle.bump();
+    return sections.open(name, tapAt);
+  }
+
+  function goHome() {
+    sections.home();
+    setVeil(false);
+    game.sync();
+    home.show();
+  }
+
+  ui.pill.addEventListener("click", goHome);
+  setInterval(function () { if (home.visible()) game.sync(); }, 60000);
+  home.show();
+  warmHome();
+
+  function syncHold() { sections.hold(showing() || d.hidden); }
+  d.addEventListener("visibilitychange", syncHold);
+  w.addEventListener("pagehide", function () { sections.hold(true); });
+  w.addEventListener("pageshow", syncHold);
+
+  if (cfg.debug) {
+    w.lucasShell = Object.freeze({
+      config: cfg,
+      state: function () {
+        return Object.assign(sections.state(), {
+          home: home.visible(),
+          game: game.isOpen(),
+          gameButton: !ui.gameButton.hidden,
+          pill: !ui.pill.hidden && ui.pill.classList.contains("is-on"),
+          veil: ui.veil.classList.contains("is-on")
+        });
+      },
+      log: sections.log,
+      open: function (name) { return pick(name, LS.util.now()); },
+      home: goHome,
+      game: game.open,
+      closeGame: game.close,
+      video: video
+    });
+  }
+})(window, document);
