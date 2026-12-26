@@ -118,6 +118,7 @@
       clearTimeout(r.veilTimer);
       records.delete(name);
       if (active === name) active = null;
+      if (opts.onUnload) opts.onUnload(name);
       loseGL(r.frame);
       r.frame.remove();
       note({ name: name, kind: "unload", at: util.now() });
@@ -270,9 +271,10 @@
       else if (msg.event === "home") {
         if (active === name) opts.goHome();
       } else if (msg.event === "cart") {
-        var next = {};
+        var next = {}, before = counts[name];
         next[name] = msg.count;
         counts = Object.assign({}, counts, next);
+        if (opts.onCart && before !== undefined) opts.onCart(name, msg.count, before);
       }
     });
 

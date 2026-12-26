@@ -1,4 +1,5 @@
-/* Lucas 3D (app gộp), vỏ app: ghép màn hình đầu, các phần, nút đổi máy dự phòng, trò chơi, phim TVC và tự về màn hình đầu.
+/* Lucas 3D (app gộp), vỏ app: ghép màn hình đầu, các phần, nút đổi máy dự phòng, trò chơi, phim TVC, giao diện Tết
+   và tự về màn hình đầu.
    ?debug=1 mở window.lucasShell (trạng thái, nhật ký thời gian, mở / về / trò chơi) cho QC. */
 (function (w, d) {
   "use strict";
@@ -6,6 +7,7 @@
   var cfg = LS.cfg;
   var PILL_HIDE_MS = 320;
   var PILL_TRACK_MS = 1500;
+  var VEIL_OUT_MS = 420;
 
   function byId(id) { return d.getElementById(id); }
 
@@ -25,6 +27,7 @@
   };
   var pillTimer = 0;
   var pillTrack = 0;
+  var veilTimer = 0;
   var idle = null;
   var kiosk = null;
   var video = null;
@@ -55,6 +58,11 @@
 
   function setVeil(on, label) {
     if (on && label) ui.veilText.textContent = "Đang mở " + label + "…";
+    if (!on && ui.veil.classList.contains("is-on")) {
+      clearTimeout(veilTimer);
+      ui.veil.classList.add("is-leaving");
+      veilTimer = setTimeout(function () { ui.veil.classList.remove("is-leaving"); }, VEIL_OUT_MS);
+    }
     ui.veil.classList.toggle("is-on", !!on);
     ui.veil.setAttribute("aria-hidden", on ? "false" : "true");
   }
@@ -94,6 +102,18 @@
     w.requestAnimationFrame(function () { ui.pill.classList.add("is-on"); });
   }
 
+  /* Giao diện Tết (tet-home.js, tet-link.js): null ngoài mùa Tết. */
+  var tet = LS.createTet ? LS.createTet({ root: ui.root, home: ui.home }) : null;
+  var link = tet && LS.createTetLink ? LS.createTetLink(tet) : null;
+
+  /* A film or the game is over the app: no Tết music, no goats drawing behind it. */
+  function syncTet() {
+    if (!tet) return;
+    tet.sound.hold("phim", showing());
+    tet.sound.hold("game", game.isOpen());
+    tet.cover(showing() || game.isOpen());
+  }
+
   var sections = LS.createSections({
     cfg: cfg,
     stage: ui.stage,
@@ -104,14 +124,19 @@
       if (idle) idle.watch(frame);
       if (kiosk) kiosk.watch(frame);
       if (video) LS.attachVideoButton(frame, function () { video.open(name); });
-    }
+      if (link) link.adopt(name, frame);
+    },
+    onUnload: function (name) { if (link) link.release(name); },
+    onCart: function (name, count, before) { if (link) link.cart(name, count, before); }
   });
   var game = LS.createGame({
     cfg: cfg,
     box: ui.gameBox,
     button: ui.gameButton,
     label: ui.gameLabel,
-    title: ui.gameTitle
+    title: ui.gameTitle,
+    onOpen: syncTet,
+    onClose: syncTet
   });
   var home = LS.bindHome({
     root: ui.home,
@@ -135,10 +160,12 @@
       onOpen: function () {
         ui.root.classList.add("is-video");
         sections.hold(true);
+        syncTet();
       },
       onClose: function () {
         ui.root.classList.remove("is-video");
         sections.hold(d.hidden);
+        syncTet();
         idle.bump();
         if (kiosk) kiosk.bump();
       }
@@ -159,6 +186,8 @@
     if (game.isOpen() || !cfg.sections[name]) return false;
     home.hide();
     idle.bump();
+    if (tet) tet.pick(name);
+    if (link) link.focus(name);
     return sections.open(name, tapAt);
   }
 
@@ -167,6 +196,8 @@
     setVeil(false);
     game.sync();
     home.show();
+    if (link) link.focus(null);
+    if (tet) tet.show();
   }
 
   ui.pill.addEventListener("click", goHome);
@@ -188,7 +219,8 @@
           game: game.isOpen(),
           gameButton: !ui.gameButton.hidden,
           pill: !ui.pill.hidden && ui.pill.classList.contains("is-on"),
-          veil: ui.veil.classList.contains("is-on")
+          veil: ui.veil.classList.contains("is-on"),
+          tet: tet ? tet.state() : null
         });
       },
       log: sections.log,

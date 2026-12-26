@@ -4,7 +4,8 @@
    ?idle=<giây>         tự về màn hình đầu khi không ai chạm (0 = tắt)
    ?tvc=1               màn hình treo quầy: mở là phát phim, đóng rồi 120 giây không ai chạm thì tự phát lại
                         (?tvc=<giây> để đổi thời gian đó)
-   ?debug=1             mở window.lucasShell cho QC; debug, ipad, noel, music, fx được chuyển xuống từng phần. */
+   ?tet=1 / ?tet=0      ép bật / tắt giao diện Tết (mặc định theo ngày, xem tet.js)
+   ?debug=1             mở window.lucasShell cho QC; debug, ipad, noel, music, fx, tet được chuyển xuống từng phần. */
 (function (w) {
   "use strict";
 
@@ -137,6 +138,14 @@
     PASS_PARAMS.forEach(function (key) {
       if (shellQuery.has(key)) url.searchParams.set(key, shellQuery.get(key));
     });
+    /* One season for the whole app: a section never decides differently from the shell, and Noel is over. */
+    if (w.LucasTet) {
+      url.searchParams.set("tet", w.LucasTet.on ? "1" : "0");
+      if (w.LucasTet.on) {
+        url.searchParams.set("noel", "0");
+        url.searchParams.set("music", "0");   // the Tết music plays in the shell
+      }
+    }
     return url.href;
   }
 

@@ -10,23 +10,32 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex,nofollow">
 <title>Lucas 3D</title>
+<script src="shell/tet.js?v=ea5bdb9a"></script>
 <link rel="icon" type="image/png" href="img/icon-180.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" as="image" href="img/macbook.webp">
 <link rel="preload" as="image" href="img/ipad.webp">
 <link rel="stylesheet" href="macbook/assets/be-vietnam.css">
-<link rel="stylesheet" href="shell/shell.css">
-<link rel="stylesheet" href="shell/video.css">
-<script defer src="shell/config.js"></script>
-<script defer src="shell/core.js"></script>
-<script defer src="shell/sections.js"></script>
-<script defer src="shell/game.js"></script>
-<script defer src="shell/idle.js"></script>
-<script defer src="shell/video-cache.js"></script>
-<script defer src="shell/video-ui.js"></script>
-<script defer src="shell/video.js"></script>
-<script defer src="shell/home.js"></script>
-<script defer src="shell/main.js"></script>
+<link rel="stylesheet" href="shell/shell.css?v=70e26e61">
+<link rel="stylesheet" href="shell/video.css?v=a870b0ff">
+<link rel="stylesheet" href="shell/tet-fx.css?v=e23fc5d9">
+<link rel="stylesheet" href="shell/tet.css?v=cdf57c91">
+<script defer src="shell/config.js?v=a789f44b"></script>
+<script defer src="shell/core.js?v=c0aa98c4"></script>
+<script defer src="shell/sections.js?v=8f93db27"></script>
+<script defer src="shell/game.js?v=e139b268"></script>
+<script defer src="shell/idle.js?v=b82dbdae"></script>
+<script defer src="shell/video-cache.js?v=a29a8146"></script>
+<script defer src="shell/video-ui.js?v=c5916031"></script>
+<script defer src="shell/video.js?v=877115d6"></script>
+<script defer src="shell/home.js?v=ee6c8073"></script>
+<script defer src="shell/tet-fx.js?v=a9d69f9c"></script>
+<script defer src="shell/tet-sound.js?v=b1bba1c9"></script>
+<script defer src="shell/tet-goat.js?v=cbbdca3b"></script>
+<script defer src="shell/tet-goat-act.js?v=01aa14d9"></script>
+<script defer src="shell/tet-home.js?v=dda3a126"></script>
+<script defer src="shell/tet-link.js?v=1561078e"></script>
+<script defer src="shell/main.js?v=761b49e3"></script>
 </head>
 <body>
 <main class="lx" id="lx">
@@ -39,6 +48,9 @@
     <header class="lx-head">
       <p class="lx-brand"><b>Lucas</b><span>3D</span></p>
       <div class="lx-head-r">
+      <button type="button" class="lx-game lx-tet-music tet-only" aria-pressed="true" aria-label="Nhạc Tết">
+        <svg class="lx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6.2l10-2.1v11.3"/><circle cx="6.6" cy="17.6" r="2.4"/><circle cx="16.6" cy="15.5" r="2.4"/><path class="lx-tet-x" d="M3.6 3.6l16.8 16.8"/></svg>
+      </button>
       <button type="button" class="lx-game lx-video-open" id="lx-video-btn" hidden aria-label="Xem video sản phẩm">
         <svg class="lx-ico lx-film" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.9" y="5" width="18.2" height="14" rx="3.2"/><path class="lx-film-play" d="M10.1 9v6a.6.6 0 0 0 .9.5l5-3a.6.6 0 0 0 0-1l-5-3a.6.6 0 0 0-.9.5z"/></svg>
         <span class="lx-game-t"><b>Video</b><small>Phim sản phẩm Lucas</small></span>
@@ -51,6 +63,7 @@
       </div>
     </header>
     <div class="lx-hero">
+      <p class="lx-tet-k tet-only">TẾT ĐINH MÙI 2027</p>
       <h1 class="lx-title">Bạn đang dùng máy nào?</h1>
       <p class="lx-sub">Chọn máy để xem phụ kiện Lucas trên mô hình 3D.</p>
     </div>
@@ -80,6 +93,8 @@
 
   <div class="lx-veil" id="lx-veil" role="status" aria-hidden="true">
     <svg class="lx-veil-art" viewBox="0 0 64 40" aria-hidden="true"><path pathLength="100" d="M14 4h30a2.5 2.5 0 0 1 2.5 2.5V29H11.5V6.5A2.5 2.5 0 0 1 14 4z"/><path pathLength="100" d="M5 32.5h44"/><path pathLength="100" d="M47 12h9a2.5 2.5 0 0 1 2.5 2.5v19a2.5 2.5 0 0 1-2.5 2.5h-9a2.5 2.5 0 0 1-2.5-2.5v-19A2.5 2.5 0 0 1 47 12z"/></svg>
+    <div class="lx-tet-dash tet-only" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="lx-tet-run tet-only" aria-hidden="true"><i></i></div>
     <p class="lx-veil-t" id="lx-veil-t">Đang mở…</p>
     <i class="lx-veil-bar" aria-hidden="true"></i>
   </div>

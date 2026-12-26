@@ -1,0 +1,19 @@
+/* Lucas 3D, giao diện Tết trong hai phần MacBook và iPad: nền 3D giữ trắng, màu nhấn xanh đổi thành đỏ son và vàng nhũ.
+   --c1, --c2, --c3 là ba màu nhấn của trang (pack_counter.py đổi mọi màu xanh trong trang thành ba biến này; "html.tet" để thắng
+   giá trị gốc đặt ở :root của trang). */
+html.tet { --c1: 200, 16, 46; --c2: 236, 158, 48; --c3: 168, 10, 24; }
+html.tet .ldm {
+  --acc-grad: linear-gradient(120deg, #b30c20, #df2f3b);
+  --mv-grad: linear-gradient(120deg, #b30c20, #df2f3b);
+}
+html.tet .ldm .ldm-stage:after { background-image: radial-gradient(circle, rgba(206, 146, 40, .30) 0, rgba(206, 146, 40, .30) 1px, transparent 1.4px); }
+html.tet .ldm .tet-petals { z-index: 0; }
+html.tet .ldm.is-movie .tet-petals, html.tet .ldm.is-game .tet-petals, html.tet .ldm.is-video .tet-petals { display: none; }
+html.tet .ldm .ldm-panel:before { content: ""; position: absolute; z-index: 3; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #a80a18, #f0a63c 50%, #a80a18); pointer-events: none; }
+html.tet .ldm .ldm-shell-row .ldm-music-btn { flex: none; }
+html.tet .ldm.has-music .ldm-music-btn .ldm-ico { width: 24px; height: 24px; }
+
+/* "Bạn đang dùng iPad nào?": the red paper fan behind an ivory card. */
+html.tet .ldm .ldm-pick { background: #b90f1f url("../tet/nen-ngang.webp?v=98d17e91") 50% 50% / cover no-repeat; }
+html.tet .ldm .ldm-pick-card { background: #fffaf1; box-shadow: inset 0 0 0 1.5px rgba(236, 158, 48, .62), 0 0 0 7px rgba(255, 240, 212, .17), 0 50px 110px -46px rgba(50, 0, 6, .9); }
+@media (max-aspect-ratio: 1/1) { html.tet .ldm .ldm-pick { background-image: url("../tet/nen-doc.webp?v=ae248368"); } }

@@ -1,0 +1,231 @@
+/* Lucas 3D (app gộp), giao diện Tết Đinh Mùi 2027: sơn đỏ, nhũ vàng, giấy ngà. Chỉ có tác dụng khi <html> mang lớp "tet"
+   (tet.js gắn theo ngày); hết mùa thì mọi luật ở đây im lặng và app trở về shell.css.
+   Hình dựng ở 4-studio/posters/2027-02-06_tet_li_xi/app_3d (cùng thế giới với gian Shopee Tết).
+   Mọi chuyển động chỉ dùng transform và opacity. */
+.tet-only { display: none !important; }
+
+.tet {
+  --son: #cb1026;
+  --son-2: #a80a18;
+  --son-3: #6d0612;
+  --nhu: #ffc46b;
+  --nhu-2: #f0a63c;
+  --nga: #fff0d4;
+  --acc: #c8102e;
+  --acc2: #f0a63c;
+  --acc-ink: #a80a18;
+}
+html.tet, .tet body, .tet .lx { background: #a30d1b; }
+.tet button:focus-visible { outline-color: rgba(255, 214, 138, .9); }
+
+/* ---------- Home: paper fan, silk ribbon ---------- */
+.tet .lx-home {
+  background: #b90f1f url("../tet/nen-ngang.webp?v=98d17e91") 50% 50% / cover no-repeat;
+  padding-top: max(16px, env(safe-area-inset-top));
+}
+.tet .lx-light { display: none; }
+.tet .lx-head, .tet .lx-hero, .tet .lx-cards { position: relative; z-index: 2; }
+.lx-tet-gl { position: absolute; left: 0; top: 0; z-index: 4; display: block; width: 100%; pointer-events: none; opacity: 0; transition: opacity .3s var(--ease); }
+.lx-tet-gl.is-on { opacity: 1; }
+
+.lx-tet-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.lx-tet-stars i {
+  position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; opacity: 0;
+  background:
+    radial-gradient(closest-side, rgba(255, 250, 230, .95), rgba(255, 224, 150, .35) 26%, rgba(255, 224, 150, 0) 60%),
+    linear-gradient(90deg, rgba(255, 238, 190, 0), #fff6da 50%, rgba(255, 238, 190, 0)) 50% 50% / 100% 1.6px no-repeat,
+    linear-gradient(180deg, rgba(255, 238, 190, 0), #fff6da 50%, rgba(255, 238, 190, 0)) 50% 50% / 1.6px 100% no-repeat;
+  animation: tet-star 5.2s ease-in-out infinite;
+}
+.lx-tet-stars i:nth-child(1) { left: 5%; top: 11%; }
+.lx-tet-stars i:nth-child(2) { left: 13%; top: 5%; animation-delay: -1.1s; }
+.lx-tet-stars i:nth-child(3) { left: 94.5%; top: 12%; animation-delay: -2.3s; }
+.lx-tet-stars i:nth-child(4) { left: 87%; top: 4.5%; animation-delay: -3.4s; }
+.lx-tet-stars i:nth-child(5) { left: 2.5%; top: 62%; animation-delay: -.6s; }
+.lx-tet-stars i:nth-child(6) { left: 97.5%; top: 66%; animation-delay: -4.2s; }
+.lx-tet-stars i:nth-child(7) { left: 50%; top: 62%; animation-delay: -1.9s; }
+.lx-tet-stars i:nth-child(8) { left: 49%; top: 93%; animation-delay: -2.9s; }
+.lx-tet-stars i:nth-child(9) { left: 3.5%; top: 88%; animation-delay: -3.9s; }
+@keyframes tet-star {
+  0%, 62%, 100% { opacity: 0; transform: scale(.3) rotate(0); }
+  76% { opacity: 1; transform: scale(1.12) rotate(24deg); }
+  88% { opacity: .5; transform: scale(.85) rotate(34deg); }
+}
+
+/* ---------- Header ---------- */
+.tet .lx-head { min-height: 52px; }
+.tet .lx-brand, .tet .lx-game, .tet .lx-game.lx-video-open {
+  border-radius: 999px; color: var(--nga);
+  background: linear-gradient(180deg, #b81022 0%, #8c0817 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 196, 107, .75), inset 0 2px 0 rgba(255, 226, 170, .22), 0 10px 22px -10px rgba(60, 0, 6, .8);
+}
+.tet .lx-brand { align-items: center; height: 48px; padding: 0 20px; font-size: 21px; }
+.tet .lx-brand span { background: linear-gradient(180deg, #ffe6a8, #f3a93c); -webkit-background-clip: text; background-clip: text; }
+.tet .lx-game { min-height: 50px; }
+.tet .lx-game .lx-ico { color: var(--nhu); }
+.tet .lx-game-t small { color: rgba(255, 240, 212, .74); }
+.tet .lx-game.lx-tet-music { display: inline-flex !important; justify-content: center; width: 50px; padding: 0; }
+.lx-tet-music .lx-ico { width: 25px; height: 25px; }
+.lx-tet-music .lx-tet-x { display: none; }
+.lx-tet-music.off .lx-tet-x { display: inline; }
+.tet .lx-tet-music.off .lx-ico { color: rgba(255, 240, 212, .55); }
+
+/* ---------- Title ---------- */
+.tet .lx-hero { padding-top: 0; }
+.tet .lx-tet-k {
+  display: inline-flex !important; align-items: center; gap: 12px; margin: 0 0 clamp(3px, .6vh, 7px);
+  font-size: clamp(13px, 1.32vw, 18px); font-weight: 800; letter-spacing: .13em; line-height: 1.3; color: var(--nhu);
+}
+.lx-tet-k:before, .lx-tet-k:after { content: ""; width: clamp(22px, 3.4vw, 48px); height: 1.5px; background: linear-gradient(90deg, rgba(255, 196, 107, 0), #ffc46b); }
+.lx-tet-k:after { transform: scaleX(-1); }
+.tet .lx-title {
+  font-size: clamp(32px, 4.3vw, 60px); font-weight: 800; letter-spacing: -.034em; line-height: 1.12; color: var(--nga);
+  text-shadow: 0 1px 0 #fffaf0, 0 3px 0 rgba(110, 4, 14, .55), 0 14px 30px rgba(80, 0, 8, .55);
+}
+.tet .lx-sub { margin-top: clamp(3px, .6vh, 8px); font-size: clamp(15px, 1.42vw, 19px); color: rgba(255, 240, 212, .9); text-shadow: 0 1px 8px rgba(100, 0, 10, .6); }
+
+/* ---------- The two cards are opened lucky-money envelopes: gold flap, device standing inside, red pocket in front ---------- */
+.tet .lx-cards { container-type: size; gap: clamp(10px, 2.2vw, 34px); padding: clamp(4px, .9vh, 10px) 0 0; }
+.tet .lx-card {
+  --w: min(43vw, 66vh, 610px);
+  --u: calc(var(--w) / 100);
+  --back: url("../tet/bao-cao-sau.webp?v=1843e07b");
+  --front: url("../tet/bao-cao-truoc.webp?v=bd3ebc23");
+  flex: none; width: var(--w); height: auto; aspect-ratio: 1200 / 1360; overflow: visible;
+  border-radius: 0; background: none; box-shadow: none;
+}
+@supports (width: 1cqh) { .tet .lx-card { --w: min(47cqw, 88.2cqh, 640px); } }
+.tet .lx-card:active { transform: scale(.985); }
+.tet .lx-card.is-going { transform: scale(1.02); box-shadow: none; }
+.tet .lx-card:before, .tet .lx-card:after {
+  content: ""; position: absolute; inset: 0; width: auto; padding: 0; border-radius: 0; opacity: 1; transform: none; animation: none; pointer-events: none;
+  -webkit-mask: none; mask: none; background: var(--back) 50% 50% / 100% 100% no-repeat;
+}
+.tet .lx-card:before { z-index: 0; }
+.tet .lx-card:after { z-index: 2; background-image: var(--front); }
+/* the shadow the envelope drops on the wall behind it */
+.tet .lx-card-light { inset: 20% -5% -4%; z-index: -1; background: radial-gradient(50% 50% at 50% 54%, rgba(58, 0, 6, .62) 0%, rgba(58, 0, 6, .4) 52%, rgba(58, 0, 6, 0) 100%); }
+.tet .lx-card-art { position: absolute; z-index: 1; left: 10.5%; right: 10.5%; top: 12%; height: 57%; padding: 0; align-items: flex-end; }
+.tet .lx-card-art img { transform-origin: 50% 100%; transition: transform .6s var(--spring); }
+.tet .lx-card-ipad .lx-card-art { left: 13%; right: 13%; }
+.tet .lx-card-text { position: absolute; z-index: 3; left: 10.5%; right: 10.5%; bottom: 8.6%; gap: 0; padding: 0; }
+.tet .lx-card-k { filter: none; font-size: max(11.5px, calc(var(--u) * 2.7)); font-weight: 700; letter-spacing: 0; line-height: 1.3; color: var(--nhu); }
+.tet .lx-card-t { font-size: calc(var(--u) * 8.7); font-weight: 800; line-height: 1.14; color: var(--nga); text-shadow: 0 2px 0 rgba(110, 4, 14, .5); }
+.tet .lx-card-d { min-height: 0; margin-top: calc(var(--u) * .7); font-size: max(12.5px, calc(var(--u) * 3.05)); font-weight: 500; line-height: 1.34; color: rgba(255, 240, 212, .92); }
+.tet .lx-card-go {
+  z-index: 3; right: 10.5%; bottom: calc(var(--u) * 13.7); width: max(46px, calc(var(--u) * 11.5)); height: max(46px, calc(var(--u) * 11.5)); color: #7c0412;
+  background: radial-gradient(120% 120% at 30% 18%, #fff2c4 0%, #ffd27a 34%, #f0a63c 68%, #c97d1c 100%);
+  box-shadow: 0 10px 20px -8px rgba(60, 0, 6, .85), inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -2px 4px rgba(140, 70, 0, .45);
+}
+.tet .lx-card.is-press .lx-card-art img { transform: translateY(-2.5%) scale(1.012); }
+.tet .lx-card.is-going .lx-card-art img { transform: translateY(-13%) scale(1.05); transition: transform .42s cubic-bezier(.2, 1.3, .4, 1); }
+@media (hover: hover) {
+  .tet .lx-card:hover { transform: translateY(-3px); box-shadow: none; }
+  .tet .lx-card:hover .lx-card-art img { transform: translateY(-3.5%) scale(1.015); }
+  .tet .lx-card.is-going:hover .lx-card-art img { transform: translateY(-13%) scale(1.05); }
+  .tet .lx-game:hover, .tet .lx-game.lx-video-open:hover { box-shadow: inset 0 0 0 1.5px #ffd68a, inset 0 2px 0 rgba(255, 226, 170, .3), 0 12px 24px -10px rgba(60, 0, 6, .9); }
+}
+
+/* ---------- Waiting page: the gold goat gallops (pictures moved by the compositor, so it never stalls) ---------- */
+.tet .lx-veil { gap: 6px; background: radial-gradient(70% 62% at 50% 44%, #e01b2b 0%, #b90f1f 46%, #7d0714 100%); }
+.tet .lx-veil.is-on { transition: opacity .26s var(--ease) .14s; }
+.tet .lx-veil-art { display: none; }
+.lx-tet-run { position: relative; width: min(300px, 62vw); aspect-ratio: 560 / 580; overflow: hidden; }
+/* The goat gallops in from the left and, once the page behind is ready, on out to the right (is-leaving: main.js, setVeil). */
+.tet .lx-tet-run { transform: translate3d(82vw, -1vh, 0); transition: transform .36s cubic-bezier(.45, .05, .85, .55); }
+.tet .lx-veil.is-on .lx-tet-run { transform: none; transition: none; animation: tet-enter .52s cubic-bezier(.18, .78, .3, 1) .06s backwards; }
+@keyframes tet-enter { from { transform: translate3d(-74vw, 1vh, 0); } }
+.tet .lx-tet-run, .tet .lx-tet-dash { display: block !important; }
+.lx-tet-run i { position: absolute; left: 0; top: 0; width: 500%; height: 300%; background: url("../tet/de-chay.webp?v=2349c91d") 0 0 / 100% 100% no-repeat; will-change: transform; animation: tet-gallop .56s linear infinite; }
+.lx-tet-dash { position: absolute; left: 0; right: 0; top: 46%; height: 0; }
+.lx-tet-dash i { position: absolute; right: -30vw; width: 26vw; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 210, 130, .75), rgba(255, 210, 130, 0)); animation: tet-dash 1s linear infinite; }
+.lx-tet-dash i:nth-child(1) { top: -13vh; animation-duration: 1.05s; }
+.lx-tet-dash i:nth-child(2) { top: -4vh; animation-duration: .82s; animation-delay: -.4s; opacity: .7; }
+.lx-tet-dash i:nth-child(3) { top: 5vh; animation-duration: 1.2s; animation-delay: -.7s; }
+.lx-tet-dash i:nth-child(4) { top: -19vh; animation-duration: .95s; animation-delay: -.2s; opacity: .5; }
+@keyframes tet-dash { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-165vw, 0, 0); } }
+@keyframes tet-gallop {
+  0.000%, 6.647% { transform: translate3d(0%, 0%, 0); }
+  6.667%, 13.313% { transform: translate3d(-20%, 0%, 0); }
+  13.333%, 19.980% { transform: translate3d(-40%, 0%, 0); }
+  20.000%, 26.647% { transform: translate3d(-60%, 0%, 0); }
+  26.667%, 33.313% { transform: translate3d(-80%, 0%, 0); }
+  33.333%, 39.980% { transform: translate3d(0%, -33.3333%, 0); }
+  40.000%, 46.647% { transform: translate3d(-20%, -33.3333%, 0); }
+  46.667%, 53.313% { transform: translate3d(-40%, -33.3333%, 0); }
+  53.333%, 59.980% { transform: translate3d(-60%, -33.3333%, 0); }
+  60.000%, 66.647% { transform: translate3d(-80%, -33.3333%, 0); }
+  66.667%, 73.313% { transform: translate3d(0%, -66.6667%, 0); }
+  73.333%, 79.980% { transform: translate3d(-20%, -66.6667%, 0); }
+  80.000%, 86.647% { transform: translate3d(-40%, -66.6667%, 0); }
+  86.667%, 93.313% { transform: translate3d(-60%, -66.6667%, 0); }
+  93.333%, 100.000% { transform: translate3d(-80%, -66.6667%, 0); }
+}
+.tet .lx-veil-t { font-size: 17px; font-weight: 700; color: var(--nga); }
+.tet .lx-veil-bar { width: 168px; height: 3px; background: rgba(255, 214, 138, .22); }
+.tet .lx-veil-bar:after { background: linear-gradient(90deg, #ffe6a8, #f0a63c); }
+.lx-veil:not(.is-on):not(.is-leaving) .lx-tet-run i, .lx-veil:not(.is-on):not(.is-leaving) .lx-tet-dash i { animation-play-state: paused; }
+
+/* ---------- Other layers ---------- */
+.tet .lx-pill { color: #7c0412; }
+.tet .lx-gamebox, .tet .lx-gameframe { background: #7d0714; }
+.tet .lv-glow {
+  background: radial-gradient(62% 58% at 50% 42%, rgba(var(--tint), .22) 0%, rgba(var(--tint), .07) 46%, rgba(var(--tint), 0) 78%),
+    linear-gradient(180deg, #5c0610 0%, #2a0207 100%);
+}
+.tet .lv-btn { color: var(--nga); background: rgba(255, 214, 138, .15); box-shadow: inset 0 0 0 1px rgba(255, 196, 107, .5); }
+.tet .lv-sound.is-asked { color: #7c0412; background: #ffd68a; }
+.tet .lv-card.is-on .lv-thumb { box-shadow: 0 0 0 2.5px #ffc46b, 0 14px 34px -14px rgba(255, 160, 60, .8); }
+.tet .lv-bar { background: #ffc46b; }
+.tet .lv-name, .tet .lv-card.is-on .lv-card-t { color: var(--nga); }
+.tet .lv-start { color: #7c0412; background: linear-gradient(180deg, #ffe6a8, #f3b04a); }
+
+/* ---------- Sizes ---------- */
+@media (max-aspect-ratio: 1/1) {
+  .tet .lx-home { background-image: url("../tet/nen-doc.webp?v=ae248368"); }
+  /* room for the goats standing on the first envelope */
+  .tet .lx-cards { justify-content: center; gap: 0; padding-top: clamp(44px, 6.4vh, 92px); }
+  .tet .lx-card {
+    --w: min(90vw, 50vh, 700px);
+    --back: url("../tet/bao-rong-sau.webp?v=64595f19");
+    --front: url("../tet/bao-rong-truoc.webp?v=54a0b99c");
+    flex: none; width: var(--w); height: auto; aspect-ratio: 1360 / 1000;
+  }
+  @supports (width: 1cqh) { .tet .lx-card { --w: min(100cqw, 66.8cqh, 720px); } }
+  .tet .lx-card-art, .tet .lx-card-ipad .lx-card-art { left: 22%; right: 22%; top: 11%; height: 55%; }
+  .tet .lx-card-text { left: 8.5%; right: 8.5%; bottom: 8.5%; }
+  .tet .lx-card-k { font-size: max(11px, calc(var(--u) * 2.15)); }
+  .tet .lx-card-t { font-size: calc(var(--u) * 6.6); }
+  .tet .lx-card-d { font-size: max(12px, calc(var(--u) * 2.45)); }
+  .tet .lx-card-go { right: 8.5%; bottom: calc(var(--u) * 9.8); width: max(44px, calc(var(--u) * 8.6)); height: max(44px, calc(var(--u) * 8.6)); }
+}
+@media (max-width: 640px) {
+  .tet .lx-home { --pad-x: 14px; }
+  .tet .lx-brand { height: 44px; padding: 0 14px; font-size: 18px; }
+  .tet .lx-game { min-height: 44px; }
+  .tet .lx-game.lx-tet-music { width: 44px; }
+  .tet .lx-title { font-size: clamp(25px, 7.4vw, 34px); }
+  .tet .lx-sub { font-size: 14px; }
+}
+/* A phone held sideways: one line of title beside the brand, the envelopes get the height. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .tet .lx-home { grid-template-rows: auto 0 minmax(0, 1fr); padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 6px; }
+  .tet .lx-head { min-height: 44px; }
+  .tet .lx-brand { height: 40px; padding: 0 14px; font-size: 17px; }
+  .tet .lx-game { min-height: 40px; padding: 4px 14px; }
+  .tet .lx-game-t small { display: none; }
+  .tet .lx-game.lx-tet-music { width: 40px; }
+  .tet .lx-hero { height: 0; }
+  .tet .lx-title { position: relative; top: -40px; font-size: 25px; }
+  .tet .lx-tet-k, .tet .lx-sub { display: none !important; }
+  .tet .lx-cards { gap: 7vw; padding: 14px 0 0; }
+  .tet .lx-card-d { display: none; }
+  .tet .lx-card-go { width: 40px; height: 40px; bottom: calc(var(--u) * 8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-tet-stars i, .lx-tet-run i, .lx-tet-dash i { animation: none; }
+}
+
+/* Nothing here animates while the home screen is covered. */
+.lx-home.is-away .lx-tet-stars i, .lx-home.is-away .tet-petals i,
+.lx:has(.lx-gamebox.is-on) .tet-petals i, .lx:has(.lx-gamebox.is-on) .lx-tet-stars i { animation-play-state: paused; }

@@ -1,0 +1,21 @@
+/* Lucas 3D, giao diện Tết: cánh mai và xu vàng của tet-fx.js. Dùng chung cho vỏ app và hai phần MacBook, iPad. */
+.tet-petals { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.tet-petals.is-front { z-index: 3; }
+.tet-petals i {
+  position: absolute; left: var(--x); top: -34px; width: 17px; height: 19px; will-change: transform;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 36'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.42' cy='.3' r='.85'%3E%3Cstop offset='0' stop-color='%23fff3b0'/%3E%3Cstop offset='.45' stop-color='%23ffd23f'/%3E%3Cstop offset='1' stop-color='%23e8920c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M17 35C10.5 33 3 26 2.4 17 2 10 5 4.6 10 3c2.4-.8 4.6-.2 7-.2s4.600-.8 7 .2c5 1.800 7.900 7 7.500 14C31 26 23.500 33 17 35z'/%3E%3Cpath fill='none' stroke='%23c9770a' stroke-opacity='.35' stroke-width='1.2' d='M17 33V13M17 27c-3-4-6-7-7.500-13M17 27c3-4 6-7 7.500-13'/%3E%3C/svg%3E") 50% 50% / contain no-repeat;
+  animation: tet-fall 15s linear infinite;
+}
+@keyframes tet-fall {
+  0% { transform: translate3d(0, 0, 0) rotate3d(var(--ax), var(--ay), .5, 0deg) scale(var(--size)); }
+  25% { transform: translate3d(calc(var(--sway) * .9), 27vh, 0) rotate3d(var(--ax), var(--ay), .5, calc(var(--turn) * .25)) scale(var(--size)); }
+  50% { transform: translate3d(calc(var(--sway) * .2), 54vh, 0) rotate3d(var(--ax), var(--ay), .5, calc(var(--turn) * .5)) scale(var(--size)); }
+  75% { transform: translate3d(calc(var(--sway) * 1.3), 81vh, 0) rotate3d(var(--ax), var(--ay), .5, calc(var(--turn) * .75)) scale(var(--size)); }
+  100% { transform: translate3d(calc(var(--sway) * .8), 109vh, 0) rotate3d(var(--ax), var(--ay), .5, var(--turn)) scale(var(--size)); }
+}
+.tet-coin {
+  position: absolute; z-index: 9; width: calc(34px * var(--size)); height: calc(34px * var(--size));
+  margin: calc(-17px * var(--size)) 0 0 calc(-17px * var(--size));
+  background: url("../tet/xu.webp?v=c4666a44") 50% 50% / contain no-repeat; pointer-events: none; will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) { .tet-petals { display: none; } }
