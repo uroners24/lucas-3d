@@ -14,6 +14,7 @@
   var LEVEL = { home: .44, section: .27, fx: .85 };
   var GESTURES = ["pointerup", "touchend", "click", "keydown"];
   var TABLET_PX = 700;
+  var OPEN_MS = 1400;
 
   function readOn() {
     var asked = new URLSearchParams(w.location.search).get("music");
@@ -93,22 +94,28 @@
       });
     }
 
+    /* Opening the audio device takes a moment, which the first touch used to wait for: it is opened (still silent) while
+       nobody touches anything. */
+    function open() {
+      if (ctx || !Context) return;
+      speakUp();
+      ctx = new Context();
+      music = ctx.createGain();
+      fx = ctx.createGain();
+      music.gain.value = 0;
+      fx.gain.value = LEVEL.fx;
+      music.connect(ctx.destination);
+      fx.connect(ctx.destination);
+      decode("tieng");
+    }
+
     /* Must run inside a touch: the browser only lets sound start from one. */
     function unlock() {
       if (!Context) return;
       touchedAt = w.performance.now();
-      if (!ctx) {
-        speakUp();
-        ctx = new Context();
-        music = ctx.createGain();
-        fx = ctx.createGain();
-        music.gain.value = 0;
-        fx.gain.value = LEVEL.fx;
-        music.connect(ctx.destination);
-        fx.connect(ctx.destination);
-        apply(.6);
-        decode("tieng");
-      }
+      var first = !source;
+      open();
+      if (first) apply(.6);
       if (ctx.state !== "running" && !d.hidden) ctx.resume().catch(function () { return null; });
     }
 
@@ -162,7 +169,11 @@
       hold: hold,
       toggle: toggle,
       watch: watch,
-      prepare: function () { if (on) fetchBytes("nhac"); fetchBytes("tieng"); },
+      prepare: function () {
+        if (on) fetchBytes("nhac");
+        fetchBytes("tieng");
+        setTimeout(function () { try { open(); } catch (err) { ctx = null; } }, OPEN_MS);
+      },
       place: function (where) { place = LEVEL[where] ? where : "home"; apply(.5); },
       on: function () { return on; },
       onChange: function (fn) {

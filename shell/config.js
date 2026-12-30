@@ -1,19 +1,72 @@
 /* Sinh bởi build_app.py. Đừng sửa tay: chạy lại python3 build_app.py. */
 window.LUCAS_APP = {
-  "built": "12:30 26/12/2026",
+  "built": "15:06 30/12/2026",
   "sections": {
     "macbook": {
-      "url": "./macbook/index.html?v=0ddcfdda",
+      "url": "./macbook/index.html?v=d1a47fcb",
       "label": "MacBook",
       "pill": "auto"
     },
     "ipad": {
-      "url": "./ipad/index.html?v=a0a31038",
+      "url": "./ipad/index.html?v=8acb33fe",
       "label": "iPad",
       "pill": "auto"
     }
   },
-  "game": null,
+  "game": {
+    "url": "./macbook/tet-2027-li-xi.html?v=4bddb523",
+    "until": "2027-02-13",
+    "label": "Lì xì Tết",
+    "title": "LÌ XÌ CÔNG NGHỆ · Mở bao là có lộc",
+    "from": "2026-12-26",
+    "files": [
+      "./macbook/tro-choi/a376d12b979419b2.webp",
+      "./macbook/tro-choi/11b3a1476434c512.webp",
+      "./macbook/tro-choi/cb752cfe8dc698e2.png",
+      "./macbook/tro-choi/50da405ecbe54f52.webp",
+      "./macbook/tro-choi/c4666a44de107c1f.webp",
+      "./macbook/tro-choi/49e44bda4bba3349.woff",
+      "./macbook/tro-choi/5185858114c51514.webp",
+      "./macbook/tro-choi/c42c0cdb81cac030.woff",
+      "./macbook/tro-choi/09c77edd86c910ca.woff",
+      "./macbook/tro-choi/611a0b886eb03277.webp",
+      "./macbook/tro-choi/2c19321c3b4e2698.woff",
+      "./macbook/tro-choi/7c3b2addc8e06dc9.webp",
+      "./macbook/tro-choi/eea4dc5a53d66170.webp",
+      "./macbook/tro-choi/fb6230090a5d4cd9.webp",
+      "./macbook/tro-choi/f4908984e0ac03b2.webp",
+      "./macbook/tro-choi/79fec8f72428d6a3.webp",
+      "./macbook/tro-choi/37deb9aa8ed18b6a.webp",
+      "./macbook/tro-choi/372cf314ae44c30b.webp",
+      "./macbook/tro-choi/abe71af97efbc95d.webp",
+      "./macbook/tro-choi/3abc4fd0595befc3.webp",
+      "./macbook/tro-choi/0a671a279ad6faa4.webp",
+      "./macbook/tro-choi/d0ad9284798af695.webp",
+      "./macbook/tro-choi/328a546cb4186111.webp",
+      "./macbook/tro-choi/cdbb1812357c6b7d.webp",
+      "./macbook/tro-choi/f2fcc2ba5b95933d.webp",
+      "./macbook/tro-choi/4fb35e525af6e3b3.webp",
+      "./macbook/tro-choi/16e440bd1f2829ae.webp",
+      "./macbook/tro-choi/7a4f26351598e5ae.webp",
+      "./macbook/tro-choi/44a4e0a60116d1c9.woff",
+      "./macbook/tro-choi/c245f045a53bc6d6.webp",
+      "./macbook/tro-choi/b421c45ad1629725.webp",
+      "./macbook/tro-choi/bf79faac2fe64e9e.woff",
+      "./macbook/tro-choi/3584e6dbcefd05b9.webp",
+      "./macbook/tro-choi/a503f42b829adbeb.webp",
+      "./macbook/tro-choi/6e7e18dbca461dad.woff",
+      "./macbook/tro-choi/0d9be54a73136b0e.webp",
+      "./macbook/tro-choi/fe67821b4154670b.webp",
+      "./macbook/tro-choi/9c99c805f5099e11.webp",
+      "./macbook/tro-choi/f70d0b1aa47c33cf.webp",
+      "./macbook/tro-choi/e92fd43579838fbd.webp",
+      "./macbook/tro-choi/9427777a2ed0d43a.webp",
+      "./macbook/tro-choi/a614142e8fcdbee5.webp",
+      "./macbook/tro-choi/634837009abbd691.webp",
+      "./macbook/tro-choi/e664454dbe492702.m4a",
+      "./macbook/tro-choi/05d3ae71beabef51.mp4"
+    ]
+  },
   "videos": [
     {
       "key": "jrc",
@@ -98,8 +151,8 @@ window.LUCAS_APP = {
     }
   ],
   "scripts": {
-    "macbook": "./macbook/viewer-ae0ed98f403198da.js",
-    "ipad": "./ipad/viewer-81c1426206193822.js"
+    "macbook": "./macbook/viewer-e15e773f9c8d7a88.js",
+    "ipad": "./ipad/viewer-51205b7fc9dd7be0.js"
   },
   "keep": "last",
   "idleHomeSec": 0,

@@ -39,6 +39,7 @@
     if (!w.fetch || !w.AbortController || cfg.kioskBackSec || !/^https?:$/.test(w.location.protocol)) return;
     if (net && (net.saveData || /2g|3g/.test(net.effectiveType))) return;
     var files = ["./macbook/assets/three-r149.min.js", cfg.scripts.ipad, cfg.scripts.macbook, "./macbook/models/air13.bin"];
+    if (LS.util.gameLive(cfg.game, Date.now())) files = files.concat(cfg.game.url, cfg.game.files);
     function fetchNext() {
       if (!files.length || d.hidden || !home.visible() || showing() || game.isOpen()) return;
       var file = files.shift();
@@ -135,7 +136,10 @@
     button: ui.gameButton,
     label: ui.gameLabel,
     title: ui.gameTitle,
-    onOpen: syncTet,
+    onOpen: function () {
+      sections.free();   // the game gets the memory of the 3D section kept from before
+      syncTet();
+    },
     onClose: syncTet
   });
   var home = LS.bindHome({

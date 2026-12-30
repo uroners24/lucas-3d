@@ -8,7 +8,7 @@
   if (!LT || !LT.on || !LS) return;
   var THREE_FILE = "./macbook/assets/three-r149.min.js";
   var FOV = 13;
-  var PIXELS = 2300000;
+  var PIXELS = 1900000;
   var CALM_AFTER_S = 25;
   var SHOW_EVERY_S = 26;
   var WAIT_MS = 420;
@@ -17,6 +17,7 @@
   /* An iPad may take the 3D context away (long pause, little memory): the goats are built again, a few times at most. */
   var REBUILDS = 5;
   var REBUILD_MS = 1200;
+  var RELOAD_MS = 8000;
   /* This long without a loss (or after giving up): the count starts again, the counter iPad runs for days. */
   var REBUILD_REST_MS = 600000;
   /* Full turn of the head (radians): past this the face points at the glass and stops reading as a goat. */
@@ -230,9 +231,9 @@
       if (ms > 120) return;
       counted += 1;
       if (ms > 24) slow += 1;
-      if (counted < 45) return;
-      if (slow > 18 && view.ratio > .62) {
-        view.ratio *= .84;
+      if (counted < 24) return;
+      if (slow > 8 && view.ratio > .62) {
+        view.ratio *= .8;
         resize(view, map);
       }
       counted = slow = 0;
@@ -398,8 +399,8 @@
       if (LT.calm) return;
       Promise.all([LT.goat.load(), script(THREE_FILE)]).then(function (got) {
         parts = got[0];
-        build();
-      }).catch(function () { canvas.hidden = true; });
+        try { build(); } catch (err) { lost(); }   // no 3D picture to be had right now: tried again like a lost one
+      }).catch(function () { setTimeout(start, RELOAD_MS); });   // the shop Wi-Fi dropped out
     }
 
     /* Something hides the home screen (a section, a film, the game): nothing here draws until it is back. */

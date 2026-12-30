@@ -53,7 +53,8 @@
       label: typeof raw.label === "string" && raw.label ? raw.label : "Trò chơi",
       title: typeof raw.title === "string" ? raw.title : "",
       from: typeof raw.from === "string" ? raw.from : "",
-      until: typeof raw.until === "string" ? raw.until : ""
+      until: typeof raw.until === "string" ? raw.until : "",
+      files: Object.freeze((Array.isArray(raw.files) ? raw.files : []).filter(function (file) { return typeof file === "string"; }))
     });
   }
 

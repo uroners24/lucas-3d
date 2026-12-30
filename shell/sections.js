@@ -19,6 +19,14 @@
   var PREPARED_MS = 5000;
   var VEIL_AFTER_LOAD_MS = 1400;
   var LOG_MAX = 60;
+  /* Self-repair: the counter iPad has no reload button. A page that says it failed is opened again at once, one that
+     stays silent after WAIT_MS too, and one whose 3D picture was taken away and not given back within LOST_MS. */
+  var CHECK_MS = 1000;
+  var WAIT_MS = 25000;
+  var DEAF_MS = 4000;   /* page loaded but its script never spoke: the script itself did not arrive */
+  var LOST_MS = 5000;
+  var REPAIRS = 4;
+  var REPAIR_REST_MS = 120000;
 
   /* Free the GPU memory of a section's three.js canvas right away instead of waiting for garbage collection
      (Safari keeps a removed page's WebGL contexts until then and caps live contexts per page). */
@@ -35,6 +43,19 @@
         /* the context is already gone */
       }
     });
+  }
+
+  /* "failed" (the page shows its error text), "lost" (no 3D picture any more) or "" (fine, or still loading). */
+  function trouble(frame) {
+    try {
+      var doc = frame.contentDocument, load = doc.querySelector(".ldm-load");
+      if (load && load.classList.contains("is-error")) return "failed";
+      var canvas = doc.querySelector('canvas[data-engine^="three.js"]');
+      var gl = canvas ? canvas.getContext("webgl2") || canvas.getContext("webgl") : null;
+      return gl && gl.isContextLost() ? "lost" : "";
+    } catch (err) {
+      return "";
+    }
   }
 
   function createSections(opts) {
@@ -219,10 +240,52 @@
       if (cfg.keep === "none" || !r.aware) unloadLater(name, UNLOAD_AFTER_MS, function () { return false; });
     }
 
+    /* On the home screen: let go of the section kept from before (its cart is saved on the iPad). */
+    function free() {
+      Array.from(records.keys()).forEach(function (name) { if (name !== active) unload(name); });
+    }
+
+    /* The open section is broken: throw its page away and open a new one (the cart is saved on the iPad). Few times in a
+       row, with a longer pause each time; a section that worked for a while starts counting again. */
+    var repairs = { count: 0, at: 0, lostAt: 0 };
+    function repair(name, why) {
+      var t = util.now();
+      var count = t - repairs.at > REPAIR_REST_MS ? 0 : repairs.count;
+      if (count >= REPAIRS || t - repairs.at < 1500 * count) return;
+      repairs = { count: count + 1, at: t, lostAt: 0 };
+      unload(name);
+      create(name);
+      active = name;
+      show(rec(name).frame, true);
+      syncVeil(name);
+      armFallback(name);
+      note({ name: name, kind: "repair", why: why, at: t });
+    }
+
+    function check() {
+      var r = active && !held && !d.hidden ? rec(active) : null;
+      if (!r) { repairs = Object.assign({}, repairs, { lostAt: 0 }); return; }
+      var t = util.now(), why = trouble(r.frame);
+      if (why === "failed") { repair(active, why); return; }
+      if (why === "lost") {
+        if (!repairs.lostAt) repairs = Object.assign({}, repairs, { lostAt: t });
+        else if (t - repairs.lostAt > LOST_MS) repair(active, why);
+        return;
+      }
+      repairs = Object.assign({}, repairs, { lostAt: 0 });
+      if (r.loadAt && !r.aware && t - Math.max(r.loadAt, shownSince) > DEAF_MS) { repair(active, "deaf"); return; }
+      if (!r.readyAt && t - Math.max(r.createdAt, shownSince) > WAIT_MS) repair(active, "silent");
+    }
+    /* Time asleep or under a film does not count as waiting. */
+    var shownSince = 0;
+    d.addEventListener("visibilitychange", function () { if (!d.hidden) shownSince = util.now(); });
+    setInterval(check, CHECK_MS);
+
     /* A full-screen layer of the shell (the films) covers the open section: it stops drawing and playing meanwhile. */
     function hold(on) {
       if (held === on) return;
       held = on;
+      if (!on) shownSince = util.now();
       if (active) post(active, on ? "pause" : "resume");
     }
 
@@ -293,6 +356,7 @@
       open: open,
       home: home,
       hold: hold,
+      free: free,
       playing: playing,
       prepare: prepare,
       unload: unload,
