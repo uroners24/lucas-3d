@@ -234,6 +234,7 @@
   ui.pill.addEventListener("click", goHome);
   setInterval(function () { if (home.visible()) game.sync(); }, 60000);
   home.show();
+  LS.ready = true;   // the home screen answers touches from here on; without it index.html opens the page again
   keepOffline();
   warmHome();
 

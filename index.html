@@ -10,6 +10,134 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex,nofollow">
 <title>Lucas 3D</title>
+<script>
+/* iPad ở quầy không có nút tải lại. Wi-Fi chớp đúng lúc mở, thiếu MỘT tệp là màn hình đầu vẫn hiện đẹp mà chạm không ăn (1/1/2027).
+   Tệp nào không tới thì chờ mạng rồi lấy lại đúng tệp đó: hình và kiểu dáng gắn lại tại chỗ, mã thì tự mở lại trang.
+   Chỉ mở lại khi đã lấy đủ, nên không rơi vào trang báo lỗi của Safari. Viết thẳng trong trang vì tệp riêng cũng có thể rớt.
+   Kiểm: tools/test_boot_guard.js, tools/qc_rot_tep.py. */
+(function (w, d) {
+  "use strict";
+  var KEY = "lucas-3d-mo-lai";
+  var WAIT_MS = [300, 1500, 4000, 8000, 15000, 30000];
+  var GET_MS = 15000, LATE_MS = 20000, BUSY_MS = 5000, REST_MS = 120000;
+  var SAY_AFTER = 2, BLIND_MAX = 3, SAME_MAX = 4;
+  var lost = [], times = {}, tries = 0, timer = 0, working = false, owed = false, note = null;
+  var here = w.location.href.split("#")[0];
+
+  function ready() { return !!w.LucasShell && w.LucasShell.ready === true; }
+  function wait(n) { return WAIT_MS[Math.min(n, WAIT_MS.length - 1)]; }
+  function isCode(item) { return item.node.tagName === "SCRIPT"; }
+
+  function later(ms, step) {
+    clearTimeout(timer);
+    timer = setTimeout(function () { timer = 0; step(); }, ms);
+  }
+
+  /* Lấy về cho chắc là có; quá giờ thì coi như hỏng. */
+  function get(url, cache) {
+    var control = new w.AbortController();
+    var stop = setTimeout(function () { control.abort(); }, GET_MS);
+    return w.fetch(url, { cache: cache, signal: control.signal }).then(function (res) {
+      if (!res.ok) throw new Error(url + " " + res.status);
+      return res.blob();
+    }).finally(function () { clearTimeout(stop); });
+  }
+
+  /* Số lần đã tự mở lại trong 2 phút gần đây: mở lại mà vẫn hỏng thì thưa dần. */
+  function opened() {
+    try {
+      var kept = JSON.parse(w.sessionStorage.getItem(KEY)) || { n: 0, at: 0 };
+      return Date.now() - kept.at < REST_MS ? kept.n : 0;
+    } catch (err) {
+      return 0;
+    }
+  }
+
+  function count() {
+    try {
+      w.sessionStorage.setItem(KEY, JSON.stringify({ n: opened() + 1, at: Date.now() }));
+    } catch (err) {
+      /* không có chỗ nhớ thì thôi */
+    }
+  }
+
+  function say(on) {
+    if (!note && on && d.body) {
+      note = d.createElement("p");
+      note.textContent = "Mạng chập chờn, app đang tự nối lại…";
+      note.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);margin:0;padding:12px 20px;border-radius:999px;" +
+        "background:rgba(20,16,14,.86);color:#fff;font:600 15px/1.3 system-ui,sans-serif;white-space:nowrap;z-index:99";
+      d.body.appendChild(note);
+    }
+    if (note) note.hidden = !on;
+  }
+
+  function again() {
+    working = false;
+    tries += 1;
+    say(tries > SAY_AFTER);
+    later(wait(tries), mend);
+  }
+
+  function reopen() {
+    if (ready() && d.querySelector(".lx-frame.is-on, .lx-gameframe, .lx.is-video")) {   /* đang có khách xem */
+      later(BUSY_MS, reopen);
+      return;
+    }
+    working = true;
+    get(here, "no-cache").then(function () {
+      count();
+      w.location.replace(here);
+    }).catch(again);
+  }
+
+  function putBack(item) {
+    if (item.node.tagName === "IMG") item.node.src = item.url;
+    else if (item.node.tagName === "LINK" && item.node.parentNode) item.node.parentNode.replaceChild(item.node.cloneNode(), item.node);
+  }
+
+  function mend() {
+    var batch = lost;
+    working = true;
+    Promise.all(batch.map(function (item) { return get(item.url, "reload"); })).then(function () {
+      lost = lost.filter(function (item) { return batch.indexOf(item) < 0; });
+      owed = owed || batch.some(function (item) { return isCode(item) && (item.sure || !ready()); });
+      working = false;
+      tries = 0;
+      say(false);
+      batch.forEach(putBack);
+      if (owed) later(opened() ? wait(opened()) : 0, reopen);
+      else if (lost.length) later(wait(0), mend);
+    }).catch(again);
+  }
+
+  function lose(node, url, sure) {
+    if (lost.some(function (item) { return item.node === node; })) return;
+    times[url] = (times[url] || 0) + 1;
+    if (times[url] > SAME_MAX) return;   /* tệp về đủ mà vẫn hỏng: lấy lại nữa cũng vậy */
+    lost = lost.concat([{ node: node, url: url, sure: sure }]);
+    if (!timer && !working) later(wait(0), mend);
+  }
+
+  /* Tải xong cả trang mà app vẫn chưa chạy, hoặc có tệp treo mãi không về: không biết tệp nào hỏng thì lấy lại cả bộ mã. */
+  function takeAll() {
+    if (ready() || timer || working || opened() >= BLIND_MAX) return;
+    Array.prototype.forEach.call(d.querySelectorAll("script[src]"), function (node) { lose(node, node.src, false); });
+  }
+
+  if (!/^https?:$/.test(w.location.protocol) || !w.fetch || !w.AbortController) return;
+  w.addEventListener("error", function (e) {
+    var node = e.target, tag = node && node.tagName;
+    if (tag === "SCRIPT" && node.src && !node.async) lose(node, node.src, true);   /* async = mã do app tự gắn thêm, app tự lo */
+    else if (tag === "LINK" && node.rel === "stylesheet") lose(node, node.href, true);
+    else if (tag === "IMG" && node.closest(".lx-cards")) lose(node, node.src, true);
+  }, true);
+  w.addEventListener("load", takeAll);
+  w.addEventListener("online", function () { if (timer && tries) later(0, mend); });
+  setTimeout(takeAll, LATE_MS);
+  w.LucasBoot = { get: get };
+})(window, document);
+</script>
 <script src="shell/tet.js?v=ea5bdb9a"></script>
 <link rel="icon" type="image/png" href="img/icon-180.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -20,10 +148,10 @@
 <link rel="stylesheet" href="shell/video.css?v=a870b0ff">
 <link rel="stylesheet" href="shell/tet-fx.css?v=1354b239">
 <link rel="stylesheet" href="shell/tet.css?v=bd2c0980">
-<script defer src="shell/config.js?v=66d22837"></script>
+<script defer src="shell/config.js?v=88300a14"></script>
 <script defer src="shell/core.js?v=f635334c"></script>
 <script defer src="shell/sections.js?v=0b32917b"></script>
-<script defer src="shell/game.js?v=8fdd41e7"></script>
+<script defer src="shell/game.js?v=e467af44"></script>
 <script defer src="shell/idle.js?v=b82dbdae"></script>
 <script defer src="shell/video-cache.js?v=a29a8146"></script>
 <script defer src="shell/video-ui.js?v=c5916031"></script>
@@ -35,7 +163,7 @@
 <script defer src="shell/tet-goat-act.js?v=01aa14d9"></script>
 <script defer src="shell/tet-home.js?v=d4851188"></script>
 <script defer src="shell/tet-link.js?v=273172bc"></script>
-<script defer src="shell/main.js?v=e06dc52a"></script>
+<script defer src="shell/main.js?v=5eb64964"></script>
 </head>
 <body>
 <main class="lx" id="lx">
