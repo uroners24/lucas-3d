@@ -174,6 +174,14 @@
 
   function showing() { return !!video && video.isOpen(); }
 
+  /* The last guest left the home screen alone for a while: the section kept ready behind it goes. After a day of products and films it
+     holds close to 1 GB (1/1/2027), and it opens again in about a second. */
+  LS.createIdle({
+    seconds: cfg.restFreeSec,
+    active: function () { return home.visible() && !showing() && !game.isOpen(); },
+    onIdle: sections.free
+  });
+
   /* Films of the "Video" button. ?tvc=1 (the screen hanging at the counter): they start by themselves, and again when
      somebody closed them and nobody has touched the app for a while. */
   if (cfg.videos.length) {

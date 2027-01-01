@@ -2,6 +2,7 @@
    Cấu hình đọc từ window.LUCAS_APP (shell/config.js do build_app.py ghi). Tham số URL để thử:
    ?keep=none|last|all  giữ phần đã mở khi về màn hình đầu (mặc định theo config)
    ?idle=<giây>         tự về màn hình đầu khi không ai chạm (0 = tắt)
+   ?rest=<giây>         màn hình đầu không ai chạm bấy lâu thì nhả phần 3D đang giữ sẵn (mặc định 180, 0 = giữ mãi)
    ?tvc=1               màn hình treo quầy: mở là phát phim, đóng rồi 120 giây không ai chạm thì tự phát lại
                         (?tvc=<giây> để đổi thời gian đó)
    ?tet=1 / ?tet=0      ép bật / tắt giao diện Tết (mặc định theo ngày, xem tet.js)
@@ -22,6 +23,7 @@
     videos: [],
     keep: "last",
     idleHomeSec: 0,
+    restFreeSec: 180,
     fallbackMs: 3000,
     built: ""
   };
@@ -100,6 +102,7 @@
       kioskBackSec: kioskSeconds(q.get("tvc")),
       keep: oneOf(q.get("keep"), KEEP, oneOf(raw.keep, KEEP, DEFAULTS.keep)),
       idleHomeSec: num(q.has("idle") ? q.get("idle") : raw.idleHomeSec, DEFAULTS.idleHomeSec, 0, 3600),
+      restFreeSec: num(q.has("rest") ? q.get("rest") : raw.restFreeSec, DEFAULTS.restFreeSec, 0, 3600),
       fallbackMs: num(raw.fallbackMs, DEFAULTS.fallbackMs, 500, 20000),
       built: typeof raw.built === "string" ? raw.built : "",
       debug: q.has("debug")
