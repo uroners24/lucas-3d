@@ -59,12 +59,21 @@
       db = null;
     });
 
+    /* "put" answers before the film is really on the disk: with no room left the browser says yes, then cancels the whole
+       transaction. Only the end of the transaction tells. */
+    function write(blob, file) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, "readwrite");
+        tx.oncomplete = resolve;
+        tx.onerror = tx.onabort = function () { reject(tx.error || new Error("IndexedDB")); };
+        tx.objectStore(STORE).put(blob, file);
+      });
+    }
+
     /* A storage failure (no room left, the database closed by the system) ends the saving for this visit: trying again
        would download the same film over and over. A network failure is tried again later. */
     function keep(blob, file) {
-      return Promise.resolve().then(function () {
-        return request(store("readwrite").put(blob, file));
-      }).then(function () { return adopt(file); }).catch(function () { db = null; });
+      return write(blob, file).then(function () { return adopt(file); }).catch(function () { db = null; });
     }
 
     function fetchOne(file, signal) {

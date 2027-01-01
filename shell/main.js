@@ -8,6 +8,8 @@
   var PILL_HIDE_MS = 320;
   var PILL_TRACK_MS = 1500;
   var VEIL_OUT_MS = 420;
+  /* Tên hai kho của sw.js (STORE, SPARE); tools/test_sw.js canh cho hai bên luôn khớp. */
+  var STORES = ["lucas-3d-giu-2", "lucas-3d-du-phong-1"];
 
   function byId(id) { return d.getElementById(id); }
 
@@ -31,44 +33,64 @@
   var idle = null;
   var kiosk = null;
   var video = null;
+  var warm = null;
+  var held = [];
 
   /* sw.js giữ trên iPad các file có mã nội dung trong tên (trò chơi, mã 3D): mở lại không phải hỏi mạng. Chỉ chạy trên https hoặc máy này;
      QC (?debug) bỏ qua để không lẫn bản cũ, trừ khi có ?sw=1. */
   function keepOffline() {
     var box = w.navigator.serviceWorker;
-    if (!box || !w.isSecureContext || (cfg.debug && !/[?&]sw=1(&|$)/.test(w.location.search))) return;
+    if (!box || !w.isSecureContext || (cfg.debug && !/[?&]sw=1(&|$)/.test(w.location.search))) {
+      warmHome([]);
+      return;
+    }
     var files = [cfg.scripts.three, cfg.scripts.ipad, cfg.scripts.macbook, cfg.sections.ipad.url, cfg.sections.macbook.url];
     if (cfg.game) files = files.concat(cfg.game.url, cfg.game.files || []);
     /* file của chính vỏ app (shell/…?v=…) */
     files = files.concat(Array.from(d.querySelectorAll("script[src],link[href]")).map(function (n) { return n.src || n.href; }));
-    box.register("./sw.js").then(function () { return box.ready; }).then(function (reg) {
-      if (reg.active) reg.active.postMessage({type: "lucas-tidy", files: files.filter(Boolean)});
-    }).catch(function () { return null; });
+    function tell() {
+      if (box.controller) box.controller.postMessage({type: "lucas-tidy", files: files.filter(Boolean)});
+    }
+    /* sw.js vừa nhận việc giữa chừng (máy mở app lần đầu, hoặc vừa lên bản mới): file màn hình đầu tải trước đó chưa qua tay nó, xin lại một lượt
+       (còn nằm trong bộ nhớ tạm của trình duyệt) để nó giữ. Nhờ vậy ngay lần mở sau, mất mạng app vẫn lên. */
+    box.addEventListener("controllerchange", function () {
+      tell();
+      warmHome(ownFiles());
+    });
+    holdStores();
+    box.register("./sw.js").catch(function () { return null; });
+    tell();
+    warmHome([]);
   }
 
-  // Cache bytes only. No hidden WebGL contexts, stock requests or video downloads.
-  // The foreground viewer can use the same in-flight HTTP request as the home page.
-  function warmHome() {
+  /* Cầm sẵn hai kho suốt lúc app mở. Khi sw.js cũ giao việc cho bản mới mà không ai cầm, nhân Safari có thể bỏ mất kho đang giữ:
+     app vẫn chạy nhưng lần nào cũng tải lại hết, và rớt mạng thì không mở được (đo 2/1/2027, 10 trên 12 lượt; cầm sẵn thì không lượt nào). */
+  function holdStores() {
+    if (!w.caches) return;
+    held = STORES.map(function (name) { return w.caches.open(name).catch(function () { return null; }); });
+  }
+
+  function ownFiles() {
+    var root = new URL("./", w.location.href).href;
+    return w.performance.getEntriesByType("resource").map(function (entry) { return entry.name; }).filter(function (url) {
+      return url.indexOf(root) === 0 && !/\.mp4|\/sw\.js|embed=/.test(url);
+    });
+  }
+
+  // The viewer opened later can share the request still running for the same file. How it waits and retries: warm.js.
+  // The screen hanging at the counter (?tvc) plays films all day: only the files of the home screen itself, and no waiting for a quiet moment.
+  function warmHome(own) {
     var net = w.navigator.connection;
-    if (!w.fetch || !w.AbortController || cfg.kioskBackSec || !/^https?:$/.test(w.location.protocol)) return;
+    var films = cfg.kioskBackSec > 0;
+    if (!LS.createWarm || !w.fetch || !w.AbortController || !/^https?:$/.test(w.location.protocol)) return;
     if (net && (net.saveData || /2g|3g/.test(net.effectiveType))) return;
-    var files = [cfg.scripts.three, cfg.scripts.ipad, cfg.scripts.macbook, "./macbook/models/air13.bin"].filter(Boolean);
-    if (LS.util.gameLive(cfg.game, Date.now())) files = files.concat(cfg.game.url + (/\?/.test(cfg.game.url) ? "&" : "?") + "embed=1", cfg.game.files);
-    function fetchNext() {
-      if (!files.length || d.hidden || !home.visible() || showing() || game.isOpen()) return;
-      var file = files.shift();
-      if (!file || !/^\.\/(ipad|macbook)\//.test(file)) return;
-      var control = new w.AbortController();
-      var timer = setTimeout(function () { control.abort(); }, 15000);
-      w.fetch(file, {signal: control.signal, priority: "low", mode: "same-origin"}).then(function (res) {
-        if (!res.ok) throw new Error("skip");
-        return res.blob();
-      }).then(function () {
-        clearTimeout(timer);
-        setTimeout(fetchNext, 120);
-      }).catch(function () { clearTimeout(timer); });
-    }
-    setTimeout(fetchNext, 650);
+    var files = films ? [] : [cfg.scripts.three, cfg.scripts.ipad, cfg.scripts.macbook, "./macbook/models/air13.bin"];
+    if (!films && LS.util.gameLive(cfg.game, Date.now())) files = files.concat(cfg.game.url + (/\?/.test(cfg.game.url) ? "&" : "?") + "embed=1", cfg.game.files);
+    if (warm) warm.stop();
+    warm = LS.createWarm({
+      files: own.concat(files.filter(function (file) { return !!file && /^\.\/(ipad|macbook)\//.test(file); })),
+      busy: function () { return d.hidden || (!films && (!home.visible() || showing() || game.isOpen())); }
+    });
   }
 
   function setVeil(on, label) {
@@ -236,7 +258,6 @@
   home.show();
   LS.ready = true;   // the home screen answers touches from here on; without it index.html opens the page again
   keepOffline();
-  warmHome();
 
   function syncHold() { sections.hold(showing() || d.hidden); }
   d.addEventListener("visibilitychange", syncHold);
@@ -253,7 +274,9 @@
           gameButton: !ui.gameButton.hidden,
           pill: !ui.pill.hidden && ui.pill.classList.contains("is-on"),
           veil: ui.veil.classList.contains("is-on"),
-          tet: tet ? tet.state() : null
+          tet: tet ? tet.state() : null,
+          warm: warm ? warm.left() : 0,
+          stores: held.length
         });
       },
       log: sections.log,

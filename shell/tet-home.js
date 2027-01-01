@@ -6,7 +6,7 @@
   "use strict";
   var LT = w.LucasTet, LS = w.LucasShell;
   if (!LT || !LT.on || !LS) return;
-  var THREE_FILE = "./macbook/assets/three-r149.min.js";
+  var THREE_FILE = (LS.cfg && LS.cfg.scripts.three) || "./macbook/assets/three-r149.min.js";   // the very address the sections use: one copy on the iPad
   var FOV = 13;
   var PIXELS = 1900000;
   var CALM_AFTER_S = 25;
