@@ -37,7 +37,7 @@
   function keepOffline() {
     var box = w.navigator.serviceWorker;
     if (!box || !w.isSecureContext || (cfg.debug && !/[?&]sw=1(&|$)/.test(w.location.search))) return;
-    var files = [cfg.scripts.ipad, cfg.scripts.macbook, cfg.sections.ipad.url, cfg.sections.macbook.url];
+    var files = [cfg.scripts.three, cfg.scripts.ipad, cfg.scripts.macbook, cfg.sections.ipad.url, cfg.sections.macbook.url];
     if (cfg.game) files = files.concat(cfg.game.url, cfg.game.files || []);
     /* file của chính vỏ app (shell/…?v=…) */
     files = files.concat(Array.from(d.querySelectorAll("script[src],link[href]")).map(function (n) { return n.src || n.href; }));
@@ -52,7 +52,7 @@
     var net = w.navigator.connection;
     if (!w.fetch || !w.AbortController || cfg.kioskBackSec || !/^https?:$/.test(w.location.protocol)) return;
     if (net && (net.saveData || /2g|3g/.test(net.effectiveType))) return;
-    var files = ["./macbook/assets/three-r149.min.js", cfg.scripts.ipad, cfg.scripts.macbook, "./macbook/models/air13.bin"];
+    var files = [cfg.scripts.three, cfg.scripts.ipad, cfg.scripts.macbook, "./macbook/models/air13.bin"].filter(Boolean);
     if (LS.util.gameLive(cfg.game, Date.now())) files = files.concat(cfg.game.url + (/\?/.test(cfg.game.url) ? "&" : "?") + "embed=1", cfg.game.files);
     function fetchNext() {
       if (!files.length || d.hidden || !home.visible() || showing() || game.isOpen()) return;

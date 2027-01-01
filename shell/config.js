@@ -1,14 +1,14 @@
 /* Sinh bởi build_app.py. Đừng sửa tay: chạy lại python3 build_app.py. */
 window.LUCAS_APP = {
-  "built": "21:24 01/01/2027",
+  "built": "21:46 01/01/2027",
   "sections": {
     "macbook": {
-      "url": "./macbook/index.html?v=72eb8043",
+      "url": "./macbook/index.html?v=0d6e06ca",
       "label": "MacBook",
       "pill": "auto"
     },
     "ipad": {
-      "url": "./ipad/index.html?v=af37ce37",
+      "url": "./ipad/index.html?v=e88b7c7a",
       "label": "iPad",
       "pill": "auto"
     }
@@ -197,6 +197,7 @@ window.LUCAS_APP = {
     }
   ],
   "scripts": {
+    "three": "./macbook/assets/three-r149.min.js?v=937826f8",
     "macbook": "./macbook/viewer-c59630f674b0fedc.js",
     "ipad": "./ipad/viewer-63abcc4a7ae21b13.js"
   },

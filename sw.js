@@ -3,8 +3,8 @@
    Trang chính index.html và mọi file không có mã vẫn lấy từ mạng như thường, nên đăng bản mới là iPad nhận ngay.
    Không đụng phim TVC (shell/video-cache.js lo), giá, tồn kho, hay địa chỉ ngoài app. */
 "use strict";
-var STORE = "lucas-3d-giu-1";
-var NAMED = /\/(?:tro-choi\/[0-9a-f]{16}\.[a-z0-9]+|viewer-[0-9a-f]{16}\.js|three-r\d+\.min\.js)$/;
+var STORE = "lucas-3d-giu-2";
+var NAMED = /\/(?:tro-choi\/[0-9a-f]{16}\.[a-z0-9]+|viewer-[0-9a-f]{16}\.js)$/;
 var STAMP = /^[0-9a-f]{8,64}$/;
 
 function keeps(req) {
