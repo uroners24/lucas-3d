@@ -32,6 +32,20 @@
   var kiosk = null;
   var video = null;
 
+  /* sw.js giữ trên iPad các file có mã nội dung trong tên (trò chơi, mã 3D): mở lại không phải hỏi mạng. Chỉ chạy trên https hoặc máy này;
+     QC (?debug) bỏ qua để không lẫn bản cũ, trừ khi có ?sw=1. */
+  function keepOffline() {
+    var box = w.navigator.serviceWorker;
+    if (!box || !w.isSecureContext || (cfg.debug && !/[?&]sw=1(&|$)/.test(w.location.search))) return;
+    var files = [cfg.scripts.ipad, cfg.scripts.macbook, cfg.sections.ipad.url, cfg.sections.macbook.url];
+    if (cfg.game) files = files.concat(cfg.game.url, cfg.game.files || []);
+    /* file của chính vỏ app (shell/…?v=…) */
+    files = files.concat(Array.from(d.querySelectorAll("script[src],link[href]")).map(function (n) { return n.src || n.href; }));
+    box.register("./sw.js").then(function () { return box.ready; }).then(function (reg) {
+      if (reg.active) reg.active.postMessage({type: "lucas-tidy", files: files.filter(Boolean)});
+    }).catch(function () { return null; });
+  }
+
   // Cache bytes only. No hidden WebGL contexts, stock requests or video downloads.
   // The foreground viewer can use the same in-flight HTTP request as the home page.
   function warmHome() {
@@ -39,7 +53,7 @@
     if (!w.fetch || !w.AbortController || cfg.kioskBackSec || !/^https?:$/.test(w.location.protocol)) return;
     if (net && (net.saveData || /2g|3g/.test(net.effectiveType))) return;
     var files = ["./macbook/assets/three-r149.min.js", cfg.scripts.ipad, cfg.scripts.macbook, "./macbook/models/air13.bin"];
-    if (LS.util.gameLive(cfg.game, Date.now())) files = files.concat(cfg.game.url, cfg.game.files);
+    if (LS.util.gameLive(cfg.game, Date.now())) files = files.concat(cfg.game.url + (/\?/.test(cfg.game.url) ? "&" : "?") + "embed=1", cfg.game.files);
     function fetchNext() {
       if (!files.length || d.hidden || !home.visible() || showing() || game.isOpen()) return;
       var file = files.shift();
@@ -107,12 +121,16 @@
   var tet = LS.createTet ? LS.createTet({ root: ui.root, home: ui.home }) : null;
   var link = tet && LS.createTetLink ? LS.createTetLink(tet) : null;
 
-  /* A film or the game is over the app: no Tết music, no goats drawing behind it. */
+  /* A film or the game is over the app: no goats drawing behind it, no Tết music under a film. A game that shares the app's music
+     (tro_choi.json "nhac": "app") keeps it, quieter, and asks for silence itself (sound.guest). */
   function syncTet() {
     if (!tet) return;
+    var playing = game.isOpen();
+    var shared = playing && cfg.game.music === "app";
     tet.sound.hold("phim", showing());
-    tet.sound.hold("game", game.isOpen());
-    tet.cover(showing() || game.isOpen());
+    if (!shared) tet.sound.hold("game", playing);
+    tet.sound.place(shared ? "game" : sections.active() ? "section" : "home");
+    tet.cover(showing() || playing);
   }
 
   var sections = LS.createSections({
@@ -140,6 +158,7 @@
       sections.free();   // the game gets the memory of the 3D section kept from before
       syncTet();
     },
+    onLoad: function (frame) { if (tet) tet.sound.watch(frame.contentWindow); },   // a touch in the game wakes the music after the iPad slept
     onClose: syncTet
   });
   var home = LS.bindHome({
@@ -207,6 +226,7 @@
   ui.pill.addEventListener("click", goHome);
   setInterval(function () { if (home.visible()) game.sync(); }, 60000);
   home.show();
+  keepOffline();
   warmHome();
 
   function syncHold() { sections.hold(showing() || d.hidden); }

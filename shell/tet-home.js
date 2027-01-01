@@ -127,16 +127,12 @@
   function createTet(opts) {
     var root = opts.root, home = opts.home, cards = Array.prototype.slice.call(home.querySelectorAll(".lx-card"));
     var sound = LT.createSound();
-    var canvas = el("canvas", "lx-tet-gl"), stars = el("div", "lx-tet-stars");
+    var canvas = el("canvas", "lx-tet-gl");
     var view = null, goats = [], map = null, raf = 0, covered = false, clock = 0, last = 0, touched = 0, showAt = SHOW_EVERY_S, dead = false;
     var point = null, slow = 0, counted = 0, parkTimer = 0, parts = null, broken = false, rebuilt = 0, lostAt = 0;
 
     LT.sound = sound;
-    for (var i = 0; i < 9; i++) stars.appendChild(d.createElement("i"));
-    home.insertBefore(stars, home.firstChild);
     home.appendChild(canvas);
-    LT.fx.petals(home, 15);
-    LT.fx.petals(home, 4, true);
     Array.prototype.forEach.call(root.querySelectorAll(".lx-tet-music"), function (b) { LT.bindSoundButton(sound, b); });
 
     function visible() { return !covered && !d.hidden && !home.classList.contains("is-away"); }

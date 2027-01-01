@@ -54,6 +54,7 @@
       title: typeof raw.title === "string" ? raw.title : "",
       from: typeof raw.from === "string" ? raw.from : "",
       until: typeof raw.until === "string" ? raw.until : "",
+      music: raw.music === "app" ? "app" : "",   // "app": the game shares the shell's Tết music (tro_choi.json "nhac")
       files: Object.freeze((Array.isArray(raw.files) ? raw.files : []).filter(function (file) { return typeof file === "string"; }))
     });
   }

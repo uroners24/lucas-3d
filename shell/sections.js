@@ -29,7 +29,8 @@
   var REPAIR_REST_MS = 120000;
 
   /* Free the GPU memory of a section's three.js canvas right away instead of waiting for garbage collection
-     (Safari keeps a removed page's WebGL contexts until then and caps live contexts per page). */
+     (Safari keeps a removed page's WebGL contexts until then and caps live contexts per page). A context that is let go
+     still holds its full-size drawing buffers, so the drawing area goes down to one pixel first. */
   function loseGL(frame) {
     var doc = null;
     try { doc = frame.contentDocument; } catch (err) { return; }
@@ -38,6 +39,8 @@
       try {
         var gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
         var ext = gl ? gl.getExtension("WEBGL_lose_context") : null;
+        canvas.width = 1;
+        canvas.height = 1;
         if (ext) ext.loseContext();
       } catch (err) {
         /* the context is already gone */

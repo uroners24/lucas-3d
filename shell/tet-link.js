@@ -1,12 +1,13 @@
 /* Lucas 3D, giao diện Tết: nối vỏ app với phần MacBook / iPad đang mở (cùng origin, xem sections.js).
-   - nhạc Tết im khi phần đó chiếu phim hoặc mở trò chơi, nút nhạc trong phần đó dùng chung một công tắc với màn hình đầu;
+   - nhạc Tết im khi phần đó chiếu phim hoặc mở trò chơi có nhạc riêng, nút nhạc trong phần đó dùng chung một công tắc với màn hình đầu;
    - thêm một món vào giỏ: xu vàng bay ra từ chỗ vừa chạm, dê vàng cạnh máy nhảy mừng (tet-section.js).
    Trang của một phần bị gỡ thì mọi thứ đã gắn được gỡ theo (release), để máy không giữ lại trang cũ. */
 (function (w) {
   "use strict";
   var LT = w.LucasTet, LS = w.LucasShell;
   if (!LT || !LT.on || !LS) return;
-  var LOUD = ["is-movie", "is-game", "is-video"];
+  var SHARED = !!(LS.cfg && LS.cfg.game && LS.cfg.game.music === "app");   // the game plays on top of the app's own music
+  var LOUD = ["is-movie", "is-video"].concat(SHARED ? [] : ["is-game"]);
   var TOUCH_MS = 4000;
 
   function within(frame, find) {
@@ -16,12 +17,26 @@
   function createLink(tet) {
     var links = new Map();
     var active = null;
+    var gaming = false;
+
+    /* The section opened a game that shares the music: quieter under it; when it is gone, so is its wish for silence. */
+    function share(link) {
+      var now = SHARED && !!link && !!link.stage && link.stage.classList.contains("is-game");
+      if (now === gaming) return;
+      gaming = now;
+      if (!now) tet.sound.guest(false);
+      tet.sound.place(now ? "game" : active ? "section" : "home");
+    }
 
     function busy(link) {
       return !!link && !!link.stage && LOUD.some(function (name) { return link.stage.classList.contains(name); });
     }
 
-    function sync() { tet.sound.hold("phan", busy(active ? links.get(active) : null)); }
+    function sync() {
+      var link = active ? links.get(active) : null;
+      share(link);
+      tet.sound.hold("phan", busy(link));
+    }
 
     function release(name) {
       var link = links.get(name);

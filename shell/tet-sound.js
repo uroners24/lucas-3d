@@ -1,17 +1,18 @@
 /* Lucas 3D, giao diện Tết: nhạc nền và tiếng động (chỉ chạy ở vỏ app; hai phần gọi nhờ qua LucasTet.host()).
-   Bản nhạc tự viết theo điệu ngũ cung (đàn tranh, sáo, trống lân), không dùng bài có bản quyền:
-   4-studio/posters/2027-02-06_tet_li_xi/app_3d/nhac/bai.py. nhac.mp3 dài hơn một vòng 1 giây (nửa giây đầu và nửa giây cuối chép
-   lại phần kế bên), nên vòng lặp không hở dù trình duyệt giải mã lệch vài chục mili giây.
-   Nhạc bắt đầu sau lần chạm đầu tiên (luật của trình duyệt), tự im khi chiếu phim, mở trò chơi hoặc trang bị ẩn.
+   Bài "Vui Xuân Cùng Em Yêu" của NDBproduction, lấy ở Pixabay (dùng tự do, không cần ghi tên), cắt thành một vòng 73,7 giây bằng
+   Lucas sale/tet_2027/nhac_moi/cat_vong.py. nhac.mp3 dài hơn một vòng 1 giây (nửa giây đầu và nửa giây cuối chép lại phần kế bên),
+   nên vòng lặp không hở dù trình duyệt giải mã lệch vài chục mili giây.
+   Nhạc bắt đầu sau lần chạm đầu tiên (luật của trình duyệt), tự im khi chiếu phim hoặc trang bị ẩn. Trò chơi khai báo "nhac": "app"
+   trong tro_choi.json thì dùng chung bản này: nhạc nhỏ lại chứ không dừng, game gọi guest(true) khi khách tắt tiếng hoặc chiếu phim quà.
    Nút nốt nhạc tắt / bật, nhớ trên máy. ?music=0 tắt, ?music=1 bật cho lần mở đó. */
 (function (w, d) {
   "use strict";
   var LT = w.LucasTet;
   if (!LT || !LT.on) return;
   var KEY = "lucas-tet-music";
-  var LOOP = { from: .25, length: 66.2069 };
+  var LOOP = { from: 0.25, length: 73.71594, enter: 5.643 };
   var CUES = { xu: [0, 1.5], mo: [1.62, 1.9], phi: [3.64, 1.5], day: [5.26, .9] };
-  var LEVEL = { home: .44, section: .27, fx: .85 };
+  var LEVEL = { home: .42, section: .25, game: .2, fx: .85 };
   var GESTURES = ["pointerup", "touchend", "click", "keydown"];
   var TABLET_PX = 700;
   var OPEN_MS = 1400;
@@ -90,7 +91,7 @@
         source.loopStart = LOOP.from;
         source.loopEnd = LOOP.from + LOOP.length;
         source.connect(music);
-        source.start(0, LOOP.from);
+        source.start(0, LOOP.enter);
       });
     }
 
@@ -107,6 +108,7 @@
       music.connect(ctx.destination);
       fx.connect(ctx.destination);
       decode("tieng");
+      if (on) decode("nhac");   // ready before the first touch: that touch also starts a 3D section
     }
 
     /* Must run inside a touch: the browser only lets sound start from one. */
@@ -167,6 +169,7 @@
     return {
       play: play,
       hold: hold,
+      guest: function (quiet) { hold("game", quiet); },   // called by a game that shares this music
       toggle: toggle,
       watch: watch,
       prepare: function () {

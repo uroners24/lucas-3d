@@ -1,6 +1,6 @@
-/* Lucas 3D (app gộp), giao diện Tết Đinh Mùi 2027: sơn đỏ, nhũ vàng, giấy ngà. Chỉ có tác dụng khi <html> mang lớp "tet"
+/* Lucas 3D (app gộp), giao diện Tết Đinh Mùi 2027, bản "trẻ" 31/12: một khối đỏ lì, bông mai dập nổi cùng màu, không viền vàng, không lụa, không quạt. Chỉ có tác dụng khi <html> mang lớp "tet"
    (tet.js gắn theo ngày); hết mùa thì mọi luật ở đây im lặng và app trở về shell.css.
-   Hình dựng ở 4-studio/posters/2027-02-06_tet_li_xi/app_3d (cùng thế giới với gian Shopee Tết).
+   Hình dựng bằng Lucas sale/tet_2027/li_xi/art/canh_3d/canh_tre.py (cùng thế giới với game Lì Xì).
    Mọi chuyển động chỉ dùng transform và opacity. */
 .tet-only { display: none !important; }
 
@@ -8,7 +8,7 @@
   --son: #cb1026;
   --son-2: #a80a18;
   --son-3: #6d0612;
-  --nhu: #ffc46b;
+  --nhu: #ffe3a6;
   --nhu-2: #f0a63c;
   --nga: #fff0d4;
   --acc: #c8102e;
@@ -18,9 +18,9 @@
 html.tet, .tet body, .tet .lx { background: #a30d1b; }
 .tet button:focus-visible { outline-color: rgba(255, 214, 138, .9); }
 
-/* ---------- Home: paper fan, silk ribbon ---------- */
+/* ---------- Home ---------- */
 .tet .lx-home {
-  background: #b90f1f url("../tet/nen-ngang.webp?v=aba6dab1") 50% 50% / cover no-repeat;
+  background: #9c101c url("../tet/nen-ngang.webp?v=62d794a1") 50% 50% / cover no-repeat;
   padding-top: max(16px, env(safe-area-inset-top));
 }
 .tet .lx-light { display: none; }
@@ -28,39 +28,15 @@ html.tet, .tet body, .tet .lx { background: #a30d1b; }
 .lx-tet-gl { position: absolute; left: 0; top: 0; z-index: 4; display: block; width: 100%; pointer-events: none; opacity: 0; transition: opacity .3s var(--ease); }
 .lx-tet-gl.is-on { opacity: 1; }
 
-.lx-tet-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.lx-tet-stars i {
-  position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; opacity: 0;
-  background:
-    radial-gradient(closest-side, rgba(255, 250, 230, .95), rgba(255, 224, 150, .35) 26%, rgba(255, 224, 150, 0) 60%),
-    linear-gradient(90deg, rgba(255, 238, 190, 0), #fff6da 50%, rgba(255, 238, 190, 0)) 50% 50% / 100% 1.6px no-repeat,
-    linear-gradient(180deg, rgba(255, 238, 190, 0), #fff6da 50%, rgba(255, 238, 190, 0)) 50% 50% / 1.6px 100% no-repeat;
-  animation: tet-star 5.2s ease-in-out infinite;
-}
-.lx-tet-stars i:nth-child(1) { left: 5%; top: 11%; }
-.lx-tet-stars i:nth-child(2) { left: 13%; top: 5%; animation-delay: -1.1s; }
-.lx-tet-stars i:nth-child(3) { left: 94.5%; top: 12%; animation-delay: -2.3s; }
-.lx-tet-stars i:nth-child(4) { left: 87%; top: 4.5%; animation-delay: -3.4s; }
-.lx-tet-stars i:nth-child(5) { left: 2.5%; top: 62%; animation-delay: -.6s; }
-.lx-tet-stars i:nth-child(6) { left: 97.5%; top: 66%; animation-delay: -4.2s; }
-.lx-tet-stars i:nth-child(7) { left: 50%; top: 62%; animation-delay: -1.9s; }
-.lx-tet-stars i:nth-child(8) { left: 49%; top: 93%; animation-delay: -2.9s; }
-.lx-tet-stars i:nth-child(9) { left: 3.5%; top: 88%; animation-delay: -3.9s; }
-@keyframes tet-star {
-  0%, 62%, 100% { opacity: 0; transform: scale(.3) rotate(0); }
-  76% { opacity: 1; transform: scale(1.12) rotate(24deg); }
-  88% { opacity: .5; transform: scale(.85) rotate(34deg); }
-}
-
 /* ---------- Header ---------- */
 .tet .lx-head { min-height: 52px; }
 .tet .lx-brand, .tet .lx-game, .tet .lx-game.lx-video-open {
   border-radius: 999px; color: var(--nga);
-  background: linear-gradient(180deg, #b81022 0%, #8c0817 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 196, 107, .75), inset 0 2px 0 rgba(255, 226, 170, .22), 0 10px 22px -10px rgba(60, 0, 6, .8);
+  background: rgba(96, 4, 14, .46);
+  box-shadow: none;
 }
 .tet .lx-brand { align-items: center; height: 48px; padding: 0 20px; font-size: 21px; }
-.tet .lx-brand span { background: linear-gradient(180deg, #ffe6a8, #f3a93c); -webkit-background-clip: text; background-clip: text; }
+.tet .lx-brand span { background: none; color: var(--nhu); -webkit-text-fill-color: currentColor; }
 .tet .lx-game { min-height: 50px; }
 .tet .lx-game .lx-ico { color: var(--nhu); }
 .tet .lx-game-t small { color: rgba(255, 240, 212, .74); }
@@ -74,23 +50,21 @@ html.tet, .tet body, .tet .lx { background: #a30d1b; }
 .tet .lx-hero { padding-top: 0; }
 .tet .lx-tet-k {
   display: inline-flex !important; align-items: center; gap: 12px; margin: 0 0 clamp(3px, .6vh, 7px);
-  font-size: clamp(13px, 1.32vw, 18px); font-weight: 800; letter-spacing: .13em; line-height: 1.3; color: var(--nhu);
+  font-size: clamp(13px, 1.32vw, 18px); font-weight: 700; letter-spacing: .02em; line-height: 1.3; color: var(--nhu);
 }
-.lx-tet-k:before, .lx-tet-k:after { content: ""; width: clamp(22px, 3.4vw, 48px); height: 1.5px; background: linear-gradient(90deg, rgba(255, 196, 107, 0), #ffc46b); }
-.lx-tet-k:after { transform: scaleX(-1); }
 .tet .lx-title {
   font-size: clamp(32px, 4.3vw, 60px); font-weight: 800; letter-spacing: -.034em; line-height: 1.12; color: var(--nga);
-  text-shadow: 0 1px 0 #fffaf0, 0 3px 0 rgba(110, 4, 14, .55), 0 14px 30px rgba(80, 0, 8, .55);
+  text-shadow: 0 2px 16px rgba(80, 0, 8, .35);
 }
 .tet .lx-sub { margin-top: clamp(3px, .6vh, 8px); font-size: clamp(15px, 1.42vw, 19px); color: rgba(255, 240, 212, .9); text-shadow: 0 1px 8px rgba(100, 0, 10, .6); }
 
-/* ---------- The two cards are opened lucky-money envelopes: gold flap, device standing inside, red pocket in front ---------- */
+/* ---------- The two cards are opened lucky-money envelopes: yellow (MacBook) and pink (iPad) lining, device standing inside, plain red pocket in front ---------- */
 .tet .lx-cards { container-type: size; gap: clamp(10px, 2.2vw, 34px); padding: clamp(4px, .9vh, 10px) 0 0; }
 .tet .lx-card {
   --w: min(43vw, 66vh, 610px);
   --u: calc(var(--w) / 100);
-  --back: url("../tet/bao-cao-sau.webp?v=e8c0272f");
-  --front: url("../tet/bao-cao-truoc.webp?v=9ec16111");
+  --back: url("../tet/bao-cao-sau.webp?v=afc49840");
+  --front: url("../tet/bao-cao-truoc.webp?v=478d6eff");
   flex: none; width: var(--w); height: auto; aspect-ratio: 1200 / 1360; overflow: visible;
   border-radius: 0; background: none; box-shadow: none;
 }
@@ -108,14 +82,15 @@ html.tet, .tet body, .tet .lx { background: #a30d1b; }
 .tet .lx-card-art { position: absolute; z-index: 1; left: 10.5%; right: 10.5%; top: 12%; height: 57%; padding: 0; align-items: flex-end; }
 .tet .lx-card-art img { transform-origin: 50% 100%; transition: transform .6s var(--spring); }
 .tet .lx-card-ipad .lx-card-art { left: 13%; right: 13%; }
+.tet .lx-card-ipad { --back: url("../tet/bao-cao-sau2.webp?v=078ef3be"); }
 .tet .lx-card-text { position: absolute; z-index: 3; left: 10.5%; right: 10.5%; bottom: 8.6%; gap: 0; padding: 0; }
 .tet .lx-card-k { filter: none; font-size: max(11.5px, calc(var(--u) * 2.7)); font-weight: 700; letter-spacing: 0; line-height: 1.3; color: var(--nhu); }
-.tet .lx-card-t { font-size: calc(var(--u) * 8.7); font-weight: 800; line-height: 1.14; color: var(--nga); text-shadow: 0 2px 0 rgba(110, 4, 14, .5); }
+.tet .lx-card-t { font-size: calc(var(--u) * 8.7); font-weight: 800; line-height: 1.14; color: var(--nga); text-shadow: none; }
 .tet .lx-card-d { min-height: 0; margin-top: calc(var(--u) * .7); font-size: max(12.5px, calc(var(--u) * 3.05)); font-weight: 500; line-height: 1.34; color: rgba(255, 240, 212, .92); }
 .tet .lx-card-go {
-  z-index: 3; right: 10.5%; bottom: calc(var(--u) * 13.7); width: max(46px, calc(var(--u) * 11.5)); height: max(46px, calc(var(--u) * 11.5)); color: #7c0412;
-  background: radial-gradient(120% 120% at 30% 18%, #fff2c4 0%, #ffd27a 34%, #f0a63c 68%, #c97d1c 100%);
-  box-shadow: 0 10px 20px -8px rgba(60, 0, 6, .85), inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -2px 4px rgba(140, 70, 0, .45);
+  z-index: 3; right: 10.5%; bottom: calc(var(--u) * 13.7); width: max(46px, calc(var(--u) * 11.5)); height: max(46px, calc(var(--u) * 11.5)); color: #b3121f;
+  background: #fff0d4;
+  box-shadow: none;
 }
 .tet .lx-card.is-press .lx-card-art img { transform: translateY(-2.5%) scale(1.012); }
 .tet .lx-card.is-going .lx-card-art img { transform: translateY(-13%) scale(1.05); transition: transform .42s cubic-bezier(.2, 1.3, .4, 1); }
@@ -123,11 +98,11 @@ html.tet, .tet body, .tet .lx { background: #a30d1b; }
   .tet .lx-card:hover { transform: translateY(-3px); box-shadow: none; }
   .tet .lx-card:hover .lx-card-art img { transform: translateY(-3.5%) scale(1.015); }
   .tet .lx-card.is-going:hover .lx-card-art img { transform: translateY(-13%) scale(1.05); }
-  .tet .lx-game:hover, .tet .lx-game.lx-video-open:hover { box-shadow: inset 0 0 0 1.5px #ffd68a, inset 0 2px 0 rgba(255, 226, 170, .3), 0 12px 24px -10px rgba(60, 0, 6, .9); }
+  .tet .lx-game:hover, .tet .lx-game.lx-video-open:hover { background: rgba(96, 4, 14, .66); box-shadow: none; }
 }
 
 /* ---------- Waiting page: the gold goat gallops (pictures moved by the compositor, so it never stalls) ---------- */
-.tet .lx-veil { gap: 6px; background: radial-gradient(70% 62% at 50% 44%, #e01b2b 0%, #b90f1f 46%, #7d0714 100%); }
+.tet .lx-veil { gap: 6px; background: radial-gradient(80% 72% at 42% 36%, #c81c28 0%, #a8121e 52%, #8a0c18 100%); }
 .tet .lx-veil.is-on { transition: opacity .26s var(--ease) .14s; }
 .tet .lx-veil-art { display: none; }
 .lx-tet-run { position: relative; width: min(300px, 62vw); aspect-ratio: 560 / 580; overflow: hidden; }
@@ -182,18 +157,19 @@ html.tet, .tet body, .tet .lx { background: #a30d1b; }
 
 /* ---------- Sizes ---------- */
 @media (max-aspect-ratio: 1/1) {
-  .tet .lx-home { background-image: url("../tet/nen-doc.webp?v=2a48c4cd"); }
+  .tet .lx-home { background-image: url("../tet/nen-doc.webp?v=8f16576e"); }
   /* room for the goats standing on the first envelope */
   .tet .lx-cards { justify-content: center; gap: 0; padding-top: clamp(44px, 6.4vh, 92px); }
   .tet .lx-card {
     --w: min(90vw, 50vh, 700px);
-    --back: url("../tet/bao-rong-sau.webp?v=560a8a5b");
-    --front: url("../tet/bao-rong-truoc.webp?v=2f82d690");
+    --back: url("../tet/bao-rong-sau.webp?v=ed127548");
+    --front: url("../tet/bao-rong-truoc.webp?v=f3a9ff99");
     flex: none; width: var(--w); height: auto; aspect-ratio: 1360 / 1000;
   }
+  .tet .lx-card-ipad { --back: url("../tet/bao-rong-sau2.webp?v=9914f171"); }
   @supports (width: 1cqh) { .tet .lx-card { --w: min(100cqw, 66.8cqh, 720px); } }
   .tet .lx-card-art, .tet .lx-card-ipad .lx-card-art { left: 22%; right: 22%; top: 11%; height: 55%; }
-  /* centred between the two foil lines of the wide envelope */
+  /* centred on the pocket of the wide envelope */
   .tet .lx-card-text { left: 8.5%; right: 8.5%; bottom: 13%; }
   .tet .lx-card-k { font-size: max(11px, calc(var(--u) * 2.15)); }
   .tet .lx-card-t { font-size: calc(var(--u) * 6.6); }
@@ -225,16 +201,28 @@ html.tet, .tet body, .tet .lx { background: #a30d1b; }
   .tet .lx-game-t small { display: none; }
   .tet .lx-game.lx-tet-music { width: 40px; }
   .tet .lx-hero { height: 0; }
-  .tet .lx-title { position: relative; top: -40px; font-size: 25px; }
+  .tet .lx-hero { text-align: left; align-items: flex-start; padding-left: 122px; }
+  .tet .lx-title { position: relative; top: -40px; margin: 0; font-size: 25px; }
   .tet .lx-tet-k, .tet .lx-sub { display: none !important; }
   .tet .lx-cards { gap: 7vw; padding: 14px 0 0; }
   .tet .lx-card-d { display: none; }
   .tet .lx-card-go { width: 40px; height: 40px; bottom: calc(var(--u) * 8); }
 }
+/* Small phone held sideways: no room for a title between the brand and the buttons. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 780px) {
+  .tet .lx-title { visibility: hidden; }
+}
+/* Phone held upright: brand and three buttons share one row, "Video" keeps only its icon (it has an aria-label). */
+@media (max-width: 480px) {
+  .tet .lx-head { gap: 8px; }
+  .tet .lx-head-r { gap: 6px; }
+  .tet .lx-brand { padding: 0 12px; }
+  .tet .lx-game.lx-video-open { justify-content: center; width: 44px; padding: 0; }
+  .tet .lx-video-open .lx-game-t { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .lx-tet-stars i, .lx-tet-run i, .lx-tet-dash i { animation: none; }
+  .lx-tet-run i, .lx-tet-dash i { animation: none; }
 }
 
-/* Nothing here animates while the home screen is covered. */
-.lx-home.is-away .lx-tet-stars i, .lx-home.is-away .tet-petals i,
-.lx:has(.lx-gamebox.is-on) .tet-petals i, .lx:has(.lx-gamebox.is-on) .lx-tet-stars i { animation-play-state: paused; }
+/* Petals of the Tết section stop while a game is on top. */
+.lx:has(.lx-gamebox.is-on) .tet-petals i { animation-play-state: paused; }
