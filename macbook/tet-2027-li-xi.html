@@ -1120,8 +1120,9 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     only: ["mockhoalucas", "clicker", "yoyo", "mocde"],
     /* Admin 02/01/2027: "mặc định 6 cái đầu tiên là con ngựa, còn sau đó chỉ có yoyo và móc khóa và clicker" (con ngựa = móc khóa dê bông).
        Các lượt thật kể từ ngày from ra prize cho tới khi đủ count món, rồi món đó thôi ra; tính một lần, không lặp lại mỗi ngày.
-       Muốn phát thêm đợt nữa: đổi from sang ngày của đợt đó. count = 0 là tắt, món đó lại bốc ngẫu nhiên cùng các món kia. */
-    first: { prize: "mocde", count: 6, from: "2027-01-02" },
+       Chiều 02/01 phát đủ 6, Admin: "gắn thêm 6 con ngựa" → count 12 (6 lượt kế tiếp ra con ngựa). Thêm nữa trong cùng đợt: tăng count.
+       Muốn phát đợt mới vào ngày khác: đổi from sang ngày của đợt đó. count = 0 là tắt, món đó lại bốc ngẫu nhiên cùng các món kia. */
+    first: { prize: "mocde", count: 12, from: "2027-01-02" },
     items: ["mocde", "keycap", "tui15", "opsac", "hub", "non", "wipe", "tuida", "mockhoalucas", "clicker"],
     after: ["mocde", "mockhoalucas", "clicker", "yoyo", "opsac"],
     premium: ["keycap", "hub", "non", "tuida", "wipe"],
