@@ -512,6 +512,12 @@ html,body{background:#8a0c18}
 .hq-done{margin-top:6px;min-height:60px;border-radius:999px;background:var(--do)!important;color:#fff;font-weight:800;font-size:19px;letter-spacing:0;box-shadow:none}
 .hq-done:disabled{background:rgba(42,18,16,.12)!important;color:var(--mo)}
 
+.hq-rcard.is-many{width:min(660px,100%);gap:10px;padding:20px 28px 22px}
+.is-many .hq-rphoto{height:min(18vh,190px)}
+.is-many .hq-rinfo{gap:8px}
+.is-many .hq-chips{display:grid;grid-template-columns:1fr 1fr}
+.is-many .hq-chip{justify-content:flex-start;white-space:nowrap}
+
 </style>
 <script>(window.HQ=window.HQ||{}).CLOUD={"url": "https://script.google.com/macros/s/AKfycbxPtqJGmVy_hqUwx2HYcvxWrqaFXMLbVlTYd3KjrbpePpb6vkyjl_XSpBTvkwUY8PKx/exec", "key": "9emT6KCRyA-9-04exx6T8Elw", "host": "uroners24.github.io", "device": "iPad quầy Tết"};</script><script>(function(){
 var times=new WeakMap();
@@ -626,12 +632,12 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   "confirm": "Xác nhận đã trao",
   "pickHub": "Màu hub trao cho khách",
   "pickBag": "Màu túi trao cho khách",
-  "pickCase": "Màu ốp trao cho khách",
+  "pickCase": "Cỡ và màu ốp trao cho khách",
   "pickGoat": "Màu dê trao cho khách"
  },
  "blocked": {
   "title": "Hết quà",
-  "line": "Nhập thêm móc khóa Lucas, Clicker Lucas hoặc túi YOYO trong Quản lý",
+  "line": "Nhập thêm ốp sạc JRC, móc khóa dê bông, móc khóa Lucas hoặc túi YOYO trong Quản lý",
   "staff": "Dành cho nhân viên · chạm 5 lần vào logo để mở Quản lý"
  },
  "history": {
@@ -720,7 +726,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
    "tier": "Quà theo máy",
    "name": "Ốp sạc JRC",
    "short": "Ốp sạc JRC",
-   "note": "Ướm ốp vào củ sạc của khách, rồi chọn màu."
+   "note": "Xem số W trên củ sạc của khách, rồi chọn đúng cỡ và màu."
   },
   "yoyo": {
    "tier": "Quà thường",
@@ -1043,8 +1049,8 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     { id: "m15", name: "MacBook Air 15 / Pro 15", short: "Air 15 / Pro 15" },
     { id: "khac", name: "Không dùng MacBook", short: "Không dùng MacBook" }
   ];
-  /* Món không có tên ở đây hợp mọi máy. Danh sách của ốp sạc là TẠM, chờ Admin chốt dòng máy. */
-  var FITS = { tui15: ["m15"], opsac: ["pro14", "pro16"] };
+  /* Món không có tên ở đây hợp mọi máy. Ốp sạc: máy nào cũng có cỡ hợp, từng cỡ hợp máy nào ghi ở macs trong engine.js. */
+  var FITS = { tui15: ["m15"], opsac: ["air13", "pro13", "pro14", "pro16", "m15"] };
   var RESERVED = { m15: "tui15" };
 
   function byId(id) { return LIST.filter(function (m) { return m.id === id; })[0] || null; }
@@ -1095,7 +1101,8 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     non_hyper: "./tro-choi/f2fcc2ba5b95933d.webp", wipe: "./tro-choi/328a546cb4186111.webp",
     tuida: "./tro-choi/a614142e8fcdbee5.webp", mockhoalucas: "./tro-choi/c245f045a53bc6d6.webp", clicker: "./tro-choi/eea4dc5a53d66170.webp",
     tui15: "./tro-choi/a966dabe82e58214.webp", keycap: "./tro-choi/6971891832ed6e0c.webp", mocde: "./tro-choi/7edc819b067bacde.webp",
-    opsac: "./tro-choi/b0d8123fb4c110dd.webp", opsac_opsac: "./tro-choi/c2bba8fb204dc426.webp", opsac_tim: "./tro-choi/8212b4f334eead64.webp",
+    opsac: "./tro-choi/b0d8123fb4c110dd.webp", opsac_opsac: "./tro-choi/c2bba8fb204dc426.webp", opsac_w35den: "./tro-choi/c2bba8fb204dc426.webp", opsac_w140den: "./tro-choi/c2bba8fb204dc426.webp",
+    opsac_tim: "./tro-choi/8212b4f334eead64.webp", opsac_w30tim: "./tro-choi/8212b4f334eead64.webp",
     logo: "./tro-choi/11b3a1476434c512.webp"
   };
 
@@ -1117,12 +1124,16 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     pin: "2027",
     /* Admin 01/01/2027: tạm thời chỉ ra bốn món này, ngẫu nhiên đều nhau, khách bấm máy nào hay bao nào cũng vậy.
        Để trống [] (và first.count = 0) là chạy lại đủ luật: quà đặc biệt, quà riêng máy 15 inch, ốp sạc, nhân viên chọn quà, món Admin thêm. */
-    only: ["mockhoalucas", "clicker", "yoyo", "mocde"],
+    only: ["opsac", "mocde", "mockhoalucas", "yoyo"],
+    /* Quỳnh nhờ, Admin giao 02/01/2027 (15:47): "4 lượt tiếp theo ra móc khóa con dê, các lượt kế tiếp xen kẽ bọc sạc, móc khóa Lucas, túi YOYO, móc khóa dê;
+       ưu tiên bọc sạc nhiều, xong 3-4 con dê, rồi tới móc khóa Lucas và túi YOYO". Hết đợt first thì cứ 20 lượt ra đúng chừng này món, trộn xen kẽ
+       (bọc sạc không quá 2 lượt liền, món khác không 2 lượt liền). Khách không dùng MacBook không có bọc sạc nên bốc ba món kia. null = các món đều nhau, món first thôi ra. */
+    mix: { opsac: 10, mocde: 4, mockhoalucas: 3, yoyo: 3 },
     /* Admin 02/01/2027: "mặc định 6 cái đầu tiên là con ngựa, còn sau đó chỉ có yoyo và móc khóa và clicker" (con ngựa = móc khóa dê bông).
        Các lượt thật kể từ ngày from ra prize cho tới khi đủ count món, rồi món đó thôi ra; tính một lần, không lặp lại mỗi ngày.
-       Chiều 02/01 phát đủ 6, Admin: "gắn thêm 6 con ngựa" → count 12 (6 lượt kế tiếp ra con ngựa). Thêm nữa trong cùng đợt: tăng count.
+       Chiều 02/01 phát đủ 6, thêm đợt nữa: count 10 = 6 con buổi sáng + 4 lượt kế tiếp. Thêm nữa trong cùng đợt: tăng count.
        Muốn phát đợt mới vào ngày khác: đổi from sang ngày của đợt đó. count = 0 là tắt, món đó lại bốc ngẫu nhiên cùng các món kia. */
-    first: { prize: "mocde", count: 12, from: "2027-01-02" },
+    first: { prize: "mocde", count: 10, from: "2027-01-02" },
     items: ["mocde", "keycap", "tui15", "opsac", "hub", "non", "wipe", "tuida", "mockhoalucas", "clicker"],
     after: ["mocde", "mockhoalucas", "clicker", "yoyo", "opsac"],
     premium: ["keycap", "hub", "non", "tuida", "wipe"],
@@ -1142,8 +1153,20 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
       mockhoalucas: { kind: "item", variants: [{ id: "mockhoalucas", name: "Móc khóa Lucas", swatch: "#2b3645" }] },
       clicker: { kind: "item", variants: [{ id: "clicker", name: "Clicker Lucas", swatch: "#2a819e" }] },
       tui15: { kind: "item", variants: [{ id: "tui15", name: "Túi Incase 15 inch (xám)", swatch: "#4a4b4f" }] },
-      /* id "opsac" = màu đen: giữ id cũ để số kho đã nhập trước 31/12 không bị mất. */
-      opsac: { kind: "item", variants: [{ id: "opsac", name: "Đen", swatch: "#24262b" }, { id: "tim", name: "Tím", swatch: "#b48ad6" }] },
+      /* Cỡ, màu theo file Ton_kho_Boc_sac_MacBook_JRC.xlsx, macs = dòng máy theo bảng công suất (Quỳnh gửi 02/01/2027). Giữ hai id cũ "opsac", "tim". */
+      opsac: { kind: "item", variants: [
+        { id: "w30tim", name: "29/30W Tím", swatch: "#b48ad6", macs: ["air13"] },
+        { id: "w35navy", name: "35W Xanh navy", swatch: "#27365c", macs: ["air13", "m15"] },
+        { id: "w35den", name: "35W Đen", swatch: "#24262b", macs: ["air13", "m15"] },
+        { id: "w67trang", name: "60/61/67W Trắng", swatch: "#f4f2ee", macs: ["air13", "pro13", "pro14"] },
+        { id: "w67hong", name: "60/61/67W Hồng", swatch: "#f2b8c6", macs: ["air13", "pro13", "pro14"] },
+        { id: "w67navy", name: "60/61/67W Xanh navy", swatch: "#27365c", macs: ["air13", "pro13", "pro14"] },
+        { id: "tim", name: "60/61/67W Tím", swatch: "#b48ad6", macs: ["air13", "pro13", "pro14"] },
+        { id: "w96trang", name: "85/87/96W Trắng", swatch: "#f4f2ee", macs: ["pro14", "pro16", "m15"] },
+        { id: "w96hong", name: "85/87/96W Hồng", swatch: "#f2b8c6", macs: ["pro14", "pro16", "m15"] },
+        { id: "w96navy", name: "85/87/96W Xanh navy", swatch: "#27365c", macs: ["pro14", "pro16", "m15"] },
+        { id: "opsac", name: "85/87/96W Đen", swatch: "#24262b", macs: ["pro14", "pro16", "m15"] },
+        { id: "w140den", name: "140W Đen", swatch: "#24262b", macs: ["pro16"] }] },
       keycap: { kind: "item", variants: [{ id: "keycap", name: "Keycap LOFREE (nâu cam)", swatch: "#cf9f7d" }] },
       mocde: { kind: "item", variants: [{ id: "do", name: "Đỏ", swatch: "#d9141f" }, { id: "nau", name: "Nâu", swatch: "#c39c78" }, { id: "trang", name: "Trắng", swatch: "#f6f1e8" }] },
       yoyo: { kind: "pool", variants: [{ id: "orange", name: "Cam · Vibrant Orange", swatch: "#ff7b2e" },
@@ -1207,7 +1230,11 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     ["hub", "vang", 1], ["non", "hyper", 1], ["tuida", "tuida", 1], ["wipe", "wipe", 2],
     ["mockhoalucas", "mockhoalucas", 150], ["clicker", "clicker", 150],
     ["mocde", "do", 50], ["mocde", "nau", 50], ["mocde", "trang", 50],
-    ["yoyo", "orange", 30], ["yoyo", "lemon", 30], ["yoyo", "pink", 30], ["yoyo", "purple", 30], ["yoyo", "forest", 30]
+    ["yoyo", "orange", 30], ["yoyo", "lemon", 30], ["yoyo", "pink", 30], ["yoyo", "purple", 30], ["yoyo", "forest", 30],
+    /* bọc sạc: số trong file kho ngày 02/01/2027, tổng 254 */
+    ["opsac", "w30tim", 6], ["opsac", "w35navy", 23], ["opsac", "w35den", 19], ["opsac", "w67trang", 21],
+    ["opsac", "w67hong", 16], ["opsac", "w67navy", 21], ["opsac", "tim", 24], ["opsac", "w96trang", 32],
+    ["opsac", "w96hong", 32], ["opsac", "w96navy", 42], ["opsac", "opsac", 15], ["opsac", "w140den", 3]
   ];
   var DEFAULT_ID = "s-macdinh-";
   var QUOTA_REVISION = 2;
@@ -1215,7 +1242,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   function isDefaultEntry(e) { return typeof e.id === "string" && e.id.indexOf(DEFAULT_ID) === 0; }
   /* Những món khách sẽ nhận mà chưa ai đếm đủ mọi màu (nhập, bớt hoặc đếm lại): số kho của món đó chỉ là số tạm cài sẵn. */
   function guessed(s) {
-    return CFG.after.filter(function (k) { return isOpen(k) && !isFirst(k); }).filter(function (k) {
+    return CFG.after.filter(function (k) { return isOpen(k) && !firstOnly(k); }).filter(function (k) {
       return variantsOf(k, s).some(function (v) {
         return !s.ledger.some(function (e) { return e.prize === k && e.variant === v.id && (e.kind === "nhap" || e.kind === "dieuchinh") && !isDefaultEntry(e); });
       });
@@ -1291,16 +1318,50 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   function givenOf(prize, s) { return liveSpins(s).filter(function (x) { return x.prize === prize; }).length; }
   function pendingOf(prize, s) { return liveSpins(s).filter(function (x) { return x.prize === prize && x.variant === null; }).length; }
   function leftOf(prize, s) { return ledgerSum(s, prize) - pendingOf(prize, s); }
+  /* Màu / cỡ hợp máy của khách (chỉ bọc sạc có ghi macs); chưa biết máy thì lấy hết. */
+  function variantsFor(prize, mac, s) { return variantsOf(prize, s).filter(function (v) { return !mac || !v.macs || v.macs.indexOf(mac) >= 0; }); }
+  function leftFor(prize, s, mac) {
+    var all = variantsOf(prize, s);
+    var mine = variantsFor(prize, mac, s);
+    if (mine.length === all.length) { return leftOf(prize, s); }
+    var waiting = liveSpins(s).filter(function (x) { return x.prize === prize && x.variant === null && x.mac === mac; }).length;
+    return mine.reduce(function (a, v) { return a + ledgerSum(s, prize, v.id); }, 0) - waiting;
+  }
   function stockIn(prize, s) {
     return s.ledger.filter(function (e) { return e.prize === prize && e.kind === "nhap"; }).reduce(function (a, e) { return a + e.qty; }, 0);
   }
   function isFiller(k) { return CFG.after.indexOf(k) >= 0; }
   /* Món phát cho những lượt thật đầu tiên (CFG.first): đã ra mấy món, còn mấy món. Lượt đã hoàn tác và lượt thử không tính. */
   function isFirst(k) { return CFG.first.count > 0 && CFG.first.prize === k; }
+  /* Món chỉ ra trong đợt đầu rồi thôi; có trong CFG.mix thì vẫn ra tiếp. */
+  function firstOnly(k) { return isFirst(k) && !(CFG.mix && CFG.mix[k]); }
   function firstGiven(s) { return liveSpins(s).filter(function (x) { return isFirst(x.prize) && (x.day || "") >= CFG.first.from; }).length; }
   function firstTurn(s) { return CFG.first.count > firstGiven(s) && leftOf(CFG.first.prize, s) > 0; }
-  function usualKeys(s, mac) { return CFG.after.filter(function (k) { return isOpen(k) && !isFirst(k) && MAC.fits(k, mac, s); }); }
-  function fillerKeys(s, mac) { return usualKeys(s, mac).filter(function (k) { return leftOf(k, s) > 0; }); }
+  function usualKeys(s, mac) { return CFG.after.filter(function (k) { return isOpen(k) && !firstOnly(k) && MAC.fits(k, mac, s); }); }
+  function fillerKeys(s, mac) { return usualKeys(s, mac).filter(function (k) { return leftFor(k, s, mac) > 0; }); }
+  /* Các lượt thật sau khi phát đủ đợt first. */
+  function mixSpins(s) {
+    var live = liveSpins(s);
+    var end = live.reduce(function (a, x, i) {
+      if (a.at >= 0 || !isFirst(x.prize) || CFG.first.from > (x.day || "")) { return a; }
+      return { n: a.n + 1, at: a.n + 1 >= CFG.first.count ? i : -1 };
+    }, { n: 0, at: -1 }).at;
+    return 0 > end ? [] : live.slice(end + 1);
+  }
+  /* Phần còn lại của bộ 20 lượt đang phát (CFG.mix), đã bỏ món vừa ra để quà xen kẽ nhau. */
+  function pickMix(s, rnd, keys) {
+    var size = Object.keys(CFG.mix).reduce(function (a, k) { return a + CFG.mix[k]; }, 0);
+    var done = mixSpins(s);
+    var block = done.slice(done.length - done.length % size);
+    var tail = liveSpins(s).slice(-2).map(function (x) { return x.prize; });
+    var rest = function (k) { return Math.max(0, (CFG.mix[k] || 0) - block.filter(function (x) { return x.prize === k; }).length); };
+    var fresh = function (k) { return tail[tail.length - 1] !== k || (k === "opsac" && tail[0] !== k); };
+    var due = keys.filter(rest);
+    var spaced = due.filter(fresh);
+    if (due.length) { return weighted(spaced.length ? spaced : due, rest, rnd); }
+    var other = keys.filter(fresh);
+    return weighted(other.length ? other : keys, function (k) { return CFG.mix[k] || 1; }, rnd);
+  }
   /* Số quà thường hợp mọi máy còn lại (món chỉ hợp vài dòng máy không tính, khách khác không nhận được). */
   function fillerLeft(s) { return fillerKeys(s, "").reduce(function (a, k) { return a + Math.max(0, leftOf(k, s)); }, 0); }
 
@@ -1360,6 +1421,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   }
   function pickPrize(s, rnd, mac) {
     var pool = livePool(s, mac);
+    if (CFG.mix && CFG.only.length && pool.length > 1) { return pickMix(s, rnd, pool); }
     return pool.length ? weighted(pool, function (k) { return isFiller(k) || MAC.isReserved(k) ? 1 : quotaLeft(k, s); }, rnd) : null;
   }
   /* DEMO (trước ngày sự kiện): đúng nhịp 4 thường + 1 đặc biệt để nhân viên chơi thử thấy luật thật; không xét kho, không trừ kho. */
@@ -1427,7 +1489,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   function defaultPick(rec, s) {
     if (!needsPick(rec, s)) { return null; }
     if (rec.landed && canPick(rec, rec.landed, s)) { return rec.landed; }
-    var ranked = variantsOf(rec.prize, s).map(function (v) { return { id: v.id, n: ledgerSum(s, rec.prize, v.id) }; })
+    var ranked = variantsFor(rec.prize, rec.mac, s).map(function (v) { return { id: v.id, n: ledgerSum(s, rec.prize, v.id) }; })
       .filter(function (x) { return rec.test || x.n > 0; }).sort(function (a, b) { return b.n - a.n; });
     return ranked.length ? ranked[0].id : null;
   }
@@ -1453,7 +1515,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     timeText: timeText, clampNum: clampNum, dayList: dayList, customOf: customOf, prizeOf: prizeOf, shownCustom: shownCustom, isOpen: isOpen,
     stockKeys: stockKeys, variantsOf: variantsOf, variantOf: variantOf, seedState: seedState, loadState: loadState, saveState: saveState, normalize: normalize, opened: opened, parseState: parseState, newerState: newerState, DEFAULT_STOCK: DEFAULT_STOCK,
     ledgerSum: ledgerSum, liveSpins: liveSpins, givenOf: givenOf, pendingOf: pendingOf, leftOf: leftOf, stockIn: stockIn,
-    isFiller: isFiller, isFirst: isFirst, firstGiven: firstGiven, guessed: guessed, fillerKeys: fillerKeys, fillerLeft: fillerLeft, windowSpins: windowSpins, countSpins: countSpins, reservedLeft: reservedLeft, playNo: playNo, inWindow: inWindow,
+    isFiller: isFiller, isFirst: firstOnly, variantsFor: variantsFor, leftFor: leftFor, firstGiven: firstGiven, guessed: guessed, fillerKeys: fillerKeys, fillerLeft: fillerLeft, windowSpins: windowSpins, countSpins: countSpins, reservedLeft: reservedLeft, playNo: playNo, inWindow: inWindow,
     slotsLeft: slotsLeft, windowGiven: windowGiven, available: available, quotaOf: quotaOf, quotaLeft: quotaLeft, giftKeys: giftKeys,
     giftPool: giftPool, specialsLeft: specialsLeft, canPlay: canPlay, handPick: handPick, setNext: setNext, nextGift: nextGift, demoSpins: demoSpins, pickDemo: pickDemo,
     pickPrize: pickPrize, pickColour: pickColour, pickContent: pickContent, decide: decide,
@@ -2735,7 +2797,8 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
       var nameOf = function (k) { return "<b>" + esc(E.prizeOf(k, s).name) + "</b>"; };
       var rest = CFG.only.filter(function (k) { return !E.isFirst(k); });
       var opening = f.count ? f.count + " quà đầu tiên từ " + E.shortDay(f.from) + " là " + nameOf(f.prize) + ": đã ra <b>" + Math.min(f.count, E.firstGiven(s)) + "/" + f.count + "</b>. Sau đó chỉ ra " : "Đang chỉ ra ";
-      return "<div class=\"hq-note\"><p>" + opening + rest.length + " món: " + rest.map(nameOf).join(", ") + ". Khách chọn máy nào, bao nào cũng bốc ngẫu nhiên, món nào còn hàng thì cơ hội như nhau.</p></div>";
+      return "<div class=\"hq-note\"><p>" + opening + rest.length + " món: " + rest.map(nameOf).join(", ") + (CFG.mix ? ". Cứ 20 lượt: " + Object.keys(CFG.mix).map(function (k) { return CFG.mix[k] + " " + esc(E.prizeOf(k, s).short); }).join(", ") + ", xen kẽ nhau. Ốp sạc chỉ ra khi còn cỡ hợp máy của khách.</p></div>" :
+        ". Khách chọn máy nào, bao nào cũng bốc ngẫu nhiên, món nào còn hàng thì cơ hội như nhau.</p></div>");
     }
     function windowHtml(s) {
       if (CFG.only.length) { return onlyHtml(s); }
@@ -3252,7 +3315,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   var DEAL = 820;
   var PICK_LABEL = { hub: "pickHub", opsac: "pickCase", mocde: "pickGoat" };
   /* Hub và dê bông không có ảnh riêng từng màu đủ rõ ở cỡ nhỏ: nút chọn dùng chấm màu. */
-  var DOTS = ["hub", "mocde"];
+  var DOTS = ["hub", "mocde", "opsac"];
 
   function create(ctx) {
     var el = ctx.el;
@@ -3499,14 +3562,20 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     }
     function macHtml(r) {
       if (!r.mac) { return ""; }
-      var only = HQ.mac.fitsOf(r.prize, S());
+      var only = !isMany(r) && HQ.mac.fitsOf(r.prize, S());
       return "<p class=\"hq-rmac\">Máy của khách: " + esc(HQ.mac.nameOf(r.mac)) + (only ? "<br>Quà hợp: " + esc(HQ.mac.fitText(r.prize, S())) : "") + "</p>";
+    }
+    /* Nhiều cỡ lẫn màu (bọc sạc): chỉ hiện cái hợp máy và còn hàng, xếp hai cột cho thẻ vừa iPad nằm ngang. */
+    function isMany(r) { return E.needsPick(r, S()) && E.variantsOf(r.prize, S()).length > 6; }
+    function shownVariants(r, s) {
+      var all = E.variantsFor(r.prize, r.mac, s);
+      return isMany(r) ? all.filter(function (v) { return E.canPick(r, v.id, s); }) : all;
     }
     function pickHtml(r) {
       var s = S();
       if (!E.needsPick(r, s)) { return ""; }
       var label = esc(HQ.COPY.result[PICK_LABEL[r.prize] || "pickBag"]);
-      return "<div class=\"hq-pick\"><p>" + label + "</p><div class=\"hq-chips\">" + E.variantsOf(r.prize, s).map(function (v) {
+      return "<div class=\"hq-pick\"><p>" + label + "</p><div class=\"hq-chips\">" + shownVariants(r, s).map(function (v) {
         var thumb = C.photoSrc(r.prize, v.id, s);
         return "<button type=\"button\" class=\"hq-chip" + (ui.pick === v.id ? " is-on" : "") + "\" data-pick=\"" + esc(v.id) + "\"" + (E.canPick(r, v.id, s) ? "" : " disabled") + ">" +
           (thumb && DOTS.indexOf(r.prize) < 0 ? "<img src=\"" + thumb + "\" alt=\"\">" : "<span class=\"hq-dot\" style=\"background:" + esc(v.swatch) + "\"></span>") +
@@ -3524,7 +3593,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
       var pick = ui.pick || E.defaultPick(r, s);
       set({ pick: pick });
       var picking = E.needsPick(r, s);
-      el.rcard.className = "hq-rcard" + (isGrand(r.prize) ? " is-big" : "");
+      el.rcard.className = "hq-rcard" + (isGrand(r.prize) ? " is-big" : "") + (isMany(r) ? " is-many" : "");
       el.rcard.innerHTML = "<div class=\"hq-rphoto\">" + C.artHtml(r.prize, pick || r.variant || r.landed, s, "hqRPhoto") + "</div><div class=\"hq-rinfo\"><h2 class=\"hq-rname\">" + esc(p.name) + "</h2>" +
         macHtml(r) + "<p class=\"hq-rnote\">" + noteOf(r, p) + "</p>" + pickHtml(r) +
         "<button class=\"hq-done\" type=\"button\" data-act=\"done\"" + (picking && !pick ? " disabled" : "") + ">" +
