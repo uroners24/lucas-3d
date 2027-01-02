@@ -233,6 +233,7 @@ body{position:fixed;inset:0}
 .hq-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 12px}
 .hq-btn{min-height:48px;min-width:48px;padding:10px 18px!important;border-radius:12px;background:var(--pine)!important;color:var(--gilt-l);font-weight:800;font-size:15px}
 .hq-btn.is-soft{background:rgba(58,12,14,.08)!important;color:var(--ink)}
+.hq-admin td .hq-btn,.hq-admin td .hq-num{margin:3px 0} 
 .hq-btn.is-red{background:rgba(143,29,44,.1)!important;color:var(--wine)}
 .hq-num,.hq-text{min-height:48px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(58,12,14,.18);background:#fff;color:var(--ink);font-size:16px}
 #hq input.hq-num{width:92px;font-family:var(--fv);-moz-appearance:textfield}
@@ -512,7 +513,7 @@ html,body{background:#8a0c18}
 .hq-done:disabled{background:rgba(42,18,16,.12)!important;color:var(--mo)}
 
 </style>
-<script>(function(){
+<script>(window.HQ=window.HQ||{}).CLOUD={"url": "https://script.google.com/macros/s/AKfycbxPtqJGmVy_hqUwx2HYcvxWrqaFXMLbVlTYd3KjrbpePpb6vkyjl_XSpBTvkwUY8PKx/exec", "key": "9emT6KCRyA-9-04exx6T8Elw", "host": "uroners24.github.io", "device": "iPad quầy Tết"};</script><script>(function(){
 var times=new WeakMap();
 function again(img){var n=(times.get(img)||0)+1;if(n>5)return;times.set(img,n);
 setTimeout(function(){if(!img.naturalWidth)img.src=img.src;},600*n*n);}
@@ -1211,6 +1212,14 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   var QUOTA_REVISION = 2;
   var PREVIOUS_QUOTA = { hub: 3, non: 1, tuida: 3, wipe: 0, giam10: 0 };
   function isDefaultEntry(e) { return typeof e.id === "string" && e.id.indexOf(DEFAULT_ID) === 0; }
+  /* Những món khách sẽ nhận mà chưa ai đếm đủ mọi màu (nhập, bớt hoặc đếm lại): số kho của món đó chỉ là số tạm cài sẵn. */
+  function guessed(s) {
+    return CFG.after.filter(function (k) { return isOpen(k) && !isFirst(k); }).filter(function (k) {
+      return variantsOf(k, s).some(function (v) {
+        return !s.ledger.some(function (e) { return e.prize === k && e.variant === v.id && (e.kind === "nhap" || e.kind === "dieuchinh") && !isDefaultEntry(e); });
+      });
+    });
+  }
   /* Thay dòng mặc định bằng cấu hình hiện tại. Nếu một món mới có mặc định đã được nhân viên
      nhập thủ công, dùng số đã nhập để tránh cộng kho hai lần. */
   function withDefaultStock(ledger) {
@@ -1246,6 +1255,9 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
              handPick: s.handPick !== false, next: s.next && typeof s.next === "object" ? s.next : null,
              muted: !!s.muted, mode: s.mode === "content" ? "content" : "event", savedAt: typeof s.savedAt === "string" ? s.savedAt : "" };
   }
+  /* Admin 02/01/2027: "mặc định ở sự kiện luôn". Mở game lên là Sự kiện, kể cả lần trước để Content rồi tắt máy:
+     khách thật không chơi nhầm lượt quay phim (lượt đó không trừ kho, không tính vào 6 con ngựa đầu). */
+  function opened(s) { return s.mode === "event" ? s : assign(s, { mode: "event" }); }
   function parseState(raw) {
     if (!raw) { return null; }
     try { return normalize(JSON.parse(raw)); } catch (e) { return null; }
@@ -1438,9 +1450,9 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   HQ.engine = {
     EVENT: EVENT, IMG: IMG, CFG: CFG, assign: assign, one: one, nowIso: nowIso, pad: pad, dayOf: dayOf, shortDay: shortDay,
     timeText: timeText, clampNum: clampNum, dayList: dayList, customOf: customOf, prizeOf: prizeOf, shownCustom: shownCustom, isOpen: isOpen,
-    stockKeys: stockKeys, variantsOf: variantsOf, variantOf: variantOf, seedState: seedState, loadState: loadState, saveState: saveState, normalize: normalize, parseState: parseState, newerState: newerState, DEFAULT_STOCK: DEFAULT_STOCK,
+    stockKeys: stockKeys, variantsOf: variantsOf, variantOf: variantOf, seedState: seedState, loadState: loadState, saveState: saveState, normalize: normalize, opened: opened, parseState: parseState, newerState: newerState, DEFAULT_STOCK: DEFAULT_STOCK,
     ledgerSum: ledgerSum, liveSpins: liveSpins, givenOf: givenOf, pendingOf: pendingOf, leftOf: leftOf, stockIn: stockIn,
-    isFiller: isFiller, isFirst: isFirst, firstGiven: firstGiven, fillerKeys: fillerKeys, fillerLeft: fillerLeft, windowSpins: windowSpins, countSpins: countSpins, reservedLeft: reservedLeft, playNo: playNo, inWindow: inWindow,
+    isFiller: isFiller, isFirst: isFirst, firstGiven: firstGiven, guessed: guessed, fillerKeys: fillerKeys, fillerLeft: fillerLeft, windowSpins: windowSpins, countSpins: countSpins, reservedLeft: reservedLeft, playNo: playNo, inWindow: inWindow,
     slotsLeft: slotsLeft, windowGiven: windowGiven, available: available, quotaOf: quotaOf, quotaLeft: quotaLeft, giftKeys: giftKeys,
     giftPool: giftPool, specialsLeft: specialsLeft, canPlay: canPlay, handPick: handPick, setNext: setNext, nextGift: nextGift, demoSpins: demoSpins, pickDemo: pickDemo,
     pickPrize: pickPrize, pickColour: pickColour, pickContent: pickContent, decide: decide,
@@ -2691,7 +2703,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
       set({ open: false, pendingMode: mode });
       var content = mode === "content";
       show(pinHtml("Chuyển sang " + (content ? "Content" : "Sự kiện"),
-        (content ? "Quay video: tỉ lệ quà tự nhiên, không trừ kho, không tính vào 50 khách; " + CFG.contentIdleMin + " phút không ai dùng máy thì tự về Sự kiện." :
+        (content ? "Quay video: tỉ lệ quà tự nhiên, không trừ kho, không tính vào 50 khách; " + CFG.contentIdleMin + " phút không ai dùng máy, hoặc mở lại game, thì tự về Sự kiện." :
           "Cho khách chơi thật: trừ kho, tính suất quà 50 khách đầu.") + " Nhập mã PIN để chuyển.", "Chuyển", message));
     }
     function close() { el.adminLayer.hidden = true; set({ open: false, pendingMode: null }); ctx.render(); }
@@ -2742,7 +2754,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
       }).join("");
       var tests = s.spins.filter(function (x) { return x.test; }).length;
       return "<p>" + modeLine(s) + " Khi thiếu quà cho lượt kế tiếp, game chờ nhân viên nhập kho. Lượt khách: <b>" + E.liveSpins(s).length + "</b>" +
-        (tests ? " · lượt DEMO / Content: <b>" + tests + "</b>" : "") + ".</p>" + windowHtml(s) +
+        (tests ? " · lượt DEMO / Content: <b>" + tests + "</b>" : "") + "." + sheetHtml() + "</p>" + (E.guessed(s).length ? "<p>" + guessHtml(s) + "</p>" : "") + windowHtml(s) +
         "<table><thead><tr><th>Quà</th><th class=\"num\">Suất / " + CFG.windowSize + " khách đầu</th><th class=\"num\">Đã trao</th><th class=\"num\">Tồn kho</th></tr></thead><tbody>" + rows + "</tbody></table>" +
         "<div class=\"hq-row\"><button class=\"hq-btn is-soft\" type=\"button\" data-act=\"undo\">" + (admin.undoArmed ? "Chạm lần nữa để hoàn tác" : "Hoàn tác lượt cuối") + "</button>" +
         "<button class=\"hq-btn is-soft\" type=\"button\" data-act=\"mode\">Chuyển sang " + (s.mode === "content" ? "Sự kiện" : "Content") + "</button>" +
@@ -2787,17 +2799,30 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
           (-sumKind(s, k, v.id, "trao") - sumKind(s, k, v.id, "hoantac")) + "</td><td class=\"num\">" + sumKind(s, k, v.id, "dieuchinh") +
           "</td><td class=\"num\"><b>" + E.ledgerSum(s, k, v.id) + "</b></td><td><input class=\"hq-num\" type=\"number\" inputmode=\"numeric\" min=\"1\" placeholder=\"SL\" id=\"hqIn-" + key + "\"> " +
           "<button class=\"hq-btn\" type=\"button\" data-act=\"in\" data-k=\"" + key + "\">Nhập</button> " +
-          "<button class=\"hq-btn is-red\" type=\"button\" data-act=\"out\" data-k=\"" + key + "\">Bớt</button></td></tr>";
+          "<button class=\"hq-btn is-red\" type=\"button\" data-act=\"out\" data-k=\"" + key + "\">Bớt</button> " +
+          "<button class=\"hq-btn is-soft\" type=\"button\" data-act=\"count\" data-k=\"" + key + "\">Đếm lại</button></td></tr>";
       }).join("");
+    }
+    function guessHtml(s) {
+      var names = E.guessed(s).map(function (k) { return E.prizeOf(k, s).name; });
+      return names.length ? "<b>Kho đang là số tạm, chưa đúng thực tế: " + esc(names.join(", ")) + ".</b> Đếm quà thật, gõ số vào từng màu rồi chạm <b>Đếm lại</b>. " : "";
+    }
+    /* Số liệu về Google Sheet: chỉ iPad quầy mới gửi (js/cloud.js). */
+    function sheetHtml() {
+      var c = HQ.cloud ? HQ.cloud.state() : null;
+      if (!c) { return ""; }
+      var text = !c.on ? "máy này không gửi (chỉ iPad mở game trong app Lucas 3D mới gửi)" :
+        (c.waiting ? "đang chờ mạng, có mạng là tự gửi" : (c.at ? "đã gửi lúc " + E.timeText(new Date(c.at).toISOString()).slice(0, 5) : "chưa gửi, có lượt khách là gửi"));
+      return " Số liệu về Google Sheet: <b>" + text + "</b>.";
     }
     function stockHtml() {
       var s = S();
-      return "<p>Móc khóa Lucas, Clicker Lucas, túi YOYO và móc khóa dê bông có sẵn 150 mỗi món (YOYO 30 mỗi màu, dê bông 50 mỗi màu), <b>chỉnh lại theo số đếm thật</b>; hết món nào thì món đó thôi ra." +
+      return "<p>" + guessHtml(s) + "Hết món nào thì món đó thôi ra." +
         (CFG.only.length ? "" : " Keycap LOFREE, túi Incase và ốp sạc JRC bắt đầu từ 0: nhập số đếm tại quầy thì món đó mới ra.") + "</p>" +
         E.stockKeys(s).filter(E.isOpen).map(function (k) {
           var add = k === "yoyo" ? "<div class=\"hq-row\"><input class=\"hq-text\" id=\"hqNewName\" placeholder=\"Tên màu mới (vd Xanh băng)\"><input class=\"hq-color\" id=\"hqNewSwatch\" type=\"color\" value=\"#8fb8e8\"><button class=\"hq-btn is-soft\" type=\"button\" data-act=\"addcolour\">Thêm màu</button></div>" : "";
           return "<h3>" + esc(E.prizeOf(k, s).name) + " · còn " + Math.max(0, E.leftOf(k, s)) + "</h3><table><thead><tr><th>Màu / loại</th><th class=\"num\">Đã nhập</th><th class=\"num\">Đã trao</th><th class=\"num\">Điều chỉnh</th><th class=\"num\">Còn</th><th>Nhập thêm / bớt</th></tr></thead><tbody>" + stockRows(s, k) + "</tbody></table>" + add;
-        }).join("") + "<p>Gõ số lượng rồi chạm <b>Nhập</b> hoặc <b>Bớt</b> (để trống thì bớt 1). Mọi thay đổi đều vào Lịch sử kho.</p>";
+        }).join("") + "<p>Gõ số lượng rồi chạm <b>Nhập</b> (thêm vào), <b>Bớt</b> (lấy ra, để trống thì bớt 1) hoặc <b>Đếm lại</b> (còn đúng số vừa gõ). Mọi thay đổi đều vào Lịch sử kho.</p>";
     }
     function historyHtml() {
       var s = S();
@@ -2923,6 +2948,12 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
         if (!(less > 0)) { return; }
         ctx.persist(E.assign(s, { ledger: s.ledger.concat([E.stockEntry(parts[0], parts[1], -less, "dieuchinh", "Bớt " + less + ": đếm lại / lỗi / thất lạc / lấy ra")]) }));
         set({ ok: "Đã bớt " + less + " · " + E.variantOf(parts[0], parts[1], s).name });
+      } else if (act === "count") {
+        var typed = (value("hqIn-" + parts[0] + "|" + parts[1]) || "").trim();
+        var real = Math.floor(Number(typed));
+        if (!typed || !(real >= 0 && real < 10000)) { set({ msg: "Gõ số vừa đếm được (0–9999) rồi chạm Đếm lại" }); return; }
+        ctx.persist(E.assign(s, { ledger: s.ledger.concat([E.stockEntry(parts[0], parts[1], real - E.ledgerSum(s, parts[0], parts[1]), "dieuchinh", "Đếm lại: còn đúng " + real)]) }));
+        set({ ok: "Đã ghi còn đúng " + real + " · " + E.variantOf(parts[0], parts[1], s).name });
       } else if (act === "quickstock") {
         var add = L.quickRows(s).reduce(function (a, x) { return a + x.qty; }, 0);
         ctx.persist(L.quickStock(s));
@@ -2966,7 +2997,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
       if (act === "lite") { HQ.perf.choose(!HQ.perf.isLite()); }
       else if (act === "full") { HQ.desk.toggleFull(); }
     }
-    var GROUPS = [[["in", "out", "addcolour", "quickstock"], stockAction], [["savequota", "resetquota", "togglefit", "clearnext", "handpick", "hidegift", "delgift"], giftAction],
+    var GROUPS = [[["in", "out", "count", "addcolour", "quickstock"], stockAction], [["savequota", "resetquota", "togglefit", "clearnext", "handpick", "hidegift", "delgift"], giftAction],
                   [["undo", "resetall", "mode", "mute"], overviewAction], [["lite", "full"], deviceAction],
                   [["backup", "restoreread", "restoreok"], function (act) { HQ.backup.action(act, api); }]];
     function action(act, b) {
@@ -3076,24 +3107,47 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   HQ.backup = { html: html, action: action, backupText: backupText, fromJson: fromJson };
 })(window.HQ = window.HQ || {});
 
-/* Gửi quà đã phát lên Google Sheet của Admin (19/12, Admin: "máy tôi có thể check quà của iPad á, chỉ có 1 iPad dưới quầy thôi").
-   Chỉ chạy khi có HQ.CLOUD = { url, key } (js/studio.js, bản mở trong app 3D tại cửa hàng). Bản game riêng không gửi gì.
-   Cách làm: 3 giây đọc lại dữ liệu trên máy một lần; có thay đổi (savedAt khác) thì gửi NGUYÊN bảng (các lượt + tồn kho)
-   tới Apps Script của Sheet (tools/sheet_sync.gs), Sheet ghi đè nên gửi trùng không sao. Mất mạng → 30 giây thử lại;
-   10 phút gửi lại 1 lần để Sheet biết iPad còn chạy. Đóng game (trang bị gỡ) → gửi nốt bằng sendBeacon.
-   Không có thông tin khách, chỉ giờ, quà, màu, trạng thái và tồn kho. Lỗi gửi không bao giờ làm dừng game. */
+/* Gửi số liệu quà của iPad quầy về Google Sheet của Admin (02/01/2027: "nhớ thu thập dữ liệu sheet nhé, để có gì nhắc tôi fill quà").
+   HQ.CLOUD = { url, key, host, device } do lucas-3d-app/build_app.py đặt vào bản game nằm trong app; file game riêng không có nên không gửi gì.
+   Cổng nhận là Apps Script của game Noel (giang_sinh_2512/hop_qua/tools/sheet_sync.gs). Sheet chỉ giữ bảng của lần gửi cuối, máy khác gửi vào
+   là đè mất số của quầy, nên chỉ iPad thật, mở game trong app trên mạng, đã có lượt khách mới được gửi.
+   Cách làm: 3 giây nhìn giờ lưu một lần, có thay đổi thì gửi NGUYÊN bảng (gửi trùng không sao); đang mở bao thì chờ hiện thẻ quà, khỏi giật hình.
+   Mất mạng → 30 giây thử lại; 10 phút gửi lại một lần; đóng game → gửi nốt bằng sendBeacon. Lỗi gửi không bao giờ làm dừng game.
+   Không có thông tin khách, chỉ giờ, quà, màu, trạng thái và tồn kho. Lượt cũ hơn 300 lượt: tet_2027/nhac_qua/nhac_qua.py đã chép sang tab lưu. */
 (function (HQ) {
   "use strict";
-  var Q = window.URLSearchParams ? new URLSearchParams(window.location.search) : null;
-  var DEBUG = !!Q && Q.get("debug") === "1";
-  /* bộ test (luôn ?debug=1) không gửi ra mạng; ?debug=1&cloud=<địa chỉ máy test> để kiểm việc gửi */
-  var C = DEBUG ? (Q.get("cloud") && HQ.CLOUD ? Object.assign({}, HQ.CLOUD, { url: Q.get("cloud") }) : null) : HQ.CLOUD;
   var E = HQ.engine;
-  if (!C || !C.url || !E || !HQ.store || !window.fetch) { return; }
+  var C = HQ.CLOUD;
+  var Q = window.URLSearchParams ? new URLSearchParams(window.location.search) : null;
+  if (!C || !C.url || !Q || !E || !HQ.store || !window.fetch) { return; }
   var CFG = E.CFG;
   var MAX_ROWS = 300;
+  var SMALL = 60000;            /* trình duyệt chỉ cho gửi nốt lúc đóng trang tối đa 64 KB */
+  var ID_KEY = "lucas_tet27_may";
+  /* bộ kiểm tra (luôn ?debug=1) không gửi ra mạng; ?debug=1&cloud=<địa chỉ máy thử> để kiểm việc gửi */
+  var DEBUG = Q.get("debug") === "1";
+  var target = DEBUG ? Q.get("cloud") || "" : (isCounter() ? C.url : "");
   var sentSaved = null; var sentAt = 0; var retryAt = 0; var busy = false;
 
+  function isCounter() {
+    var ua = navigator.userAgent;
+    var ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    return ipad && !navigator.webdriver && window.location.hostname === C.host && Q.get("embed") === "1";
+  }
+  /* Mã riêng của máy, để biết số trên Sheet là của iPad nào. */
+  function machine() {
+    var id = "";
+    try {
+      id = window.localStorage.getItem(ID_KEY) || "";
+      if (!id) {
+        id = ("000" + Math.floor(Math.random() * 1679616).toString(36)).slice(-4);
+        window.localStorage.setItem(ID_KEY, id);
+      }
+    } catch (e) { id = "tam"; }
+    return (C.device || "iPad quầy") + " · " + id;
+  }
+
+  /* ---------- bảng gửi đi ---------- */
   function modeOf(r) { return r.content ? "Content" : (r.demo ? "DEMO" : (r.test ? "Thử" : "Sự kiện")); }
   function statusOf(r) { return r.void ? "Đã huỷ" : (r.done ? "Đã trao" : "Chờ trao"); }
   function variantText(s, r) {
@@ -3104,55 +3158,72 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     return s.ledger.filter(function (e) { return e.prize === prize && e.variant === vid && (e.kind === "trao" || e.kind === "hoantac"); })
       .reduce(function (a, e) { return a - e.qty; }, 0);
   }
+  function modeText(s, today) {
+    var name = s.mode === "content" ? "Content" : (CFG.start > today ? "DEMO (trước ngày sự kiện)" : (today > CFG.end ? "Đã kết thúc" : "Sự kiện"));
+    var first = CFG.first.count > 0 ? " · con ngựa " + Math.min(E.firstGiven(s), CFG.first.count) + "/" + CFG.first.count : "";
+    return name + first + " · kho: " + (E.guessed(s).length ? "số tạm" : "đã đếm");
+  }
   function payload(s) {
     var rows = s.spins.slice(-MAX_ROWS).map(function (r) {
       var p = E.prizeOf(r.prize, s);
       return [r.serial || "", E.timeText(r.t), r.day || "", modeOf(r), p.tier, p.name, variantText(s, r), statusOf(r), r.id];
     });
-    var stock = [];
-    E.stockKeys(s).forEach(function (k) {
-      var p = E.prizeOf(k, s);
-      E.variantsOf(k, s).forEach(function (v) { stock.push([p.name, v.name, E.ledgerSum(s, k, v.id), given(s, k, v.id)]); });
-    });
+    var stock = E.stockKeys(s).filter(E.isOpen).reduce(function (all, k) {
+      var name = E.prizeOf(k, s).name;
+      return all.concat(E.variantsOf(k, s).map(function (v) { return [name, v.name, E.ledgerSum(s, k, v.id), given(s, k, v.id)]; }));
+    }, []);
     var live = E.liveSpins(s);
     var today = E.dayOf(new Date());
     return JSON.stringify({
-      key: C.key, device: C.device || "iPad quầy", sentAt: new Date().toISOString(), savedAt: s.savedAt || "",
-      mode: s.mode === "content" ? "Content" : (CFG.start > today ? "DEMO (trước ngày sự kiện)" : (today > CFG.end ? "Đã kết thúc" : "Sự kiện")),
+      key: C.key, device: machine(), sentAt: new Date().toISOString(), savedAt: s.savedAt || "", mode: modeText(s, today),
       today: live.filter(function (r) { return r.day === today; }).length, total: live.length,
       pending: live.filter(function (r) { return !r.done; }).length, rows: rows, stock: stock
     });
   }
   function current() { return E.parseState(HQ.store.readLocal(CFG.key)) || E.seedState(); }
-  function send(beacon) {
+
+  /* ---------- gửi ---------- */
+  function post(body) {
+    /* iPad cũ (trước Safari 16) không có AbortSignal.timeout */
+    var signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined;
+    return window.fetch(target, { signal: signal, method: "POST", mode: "no-cors", keepalive: SMALL > body.length * 1.3, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body });
+  }
+  function send() {
     var s = current();
-    var body = payload(s);
-    var saved = s.savedAt || "";
-    if (beacon) {
-      try { if (navigator.sendBeacon && navigator.sendBeacon(C.url, new Blob([body], { type: "text/plain;charset=utf-8" }))) { sentSaved = saved; } } catch (e) { return; }
-      return;
-    }
+    if (!target || !E.liveSpins(s).length) { return; }
     busy = true;
-    window.fetch(C.url, { signal: AbortSignal.timeout(15000), method: "POST", mode: "no-cors", keepalive: body.length < 60000, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body })
-      .then(function () { sentSaved = saved; sentAt = Date.now(); retryAt = 0; })
+    post(payload(s))
+      .then(function () { sentSaved = s.savedAt || ""; sentAt = Date.now(); retryAt = 0; })
       .catch(function () { retryAt = Date.now() + 30000; })
       .then(function () { busy = false; });
   }
+  /* Năm bao đang toả ra hoặc bao đang mở: để yên cho hình chạy. Thẻ quà đã hiện thì gửi được. */
+  function moving() {
+    var c = document.getElementById("hq").classList;
+    return c.contains("is-deal") || (c.contains("is-play") && !c.contains("is-result"));
+  }
+  function savedNow() { return HQ.store.info().savedAt || ""; }
   function tick() {
-    if (busy || (retryAt && Date.now() < retryAt)) { return; }
-    var raw = HQ.store.readLocal(CFG.key);
-    var s = E.parseState(raw);
-    var saved = s ? (s.savedAt || "") : "";
-    if (saved !== sentSaved || Date.now() - sentAt > 600000) { send(false); }
+    if (!target || busy || Date.now() < retryAt || moving()) { return; }
+    if (savedNow() !== sentSaved || Date.now() - sentAt > 600000) { send(); }
+  }
+  function leave() {
+    if (!target || savedNow() === sentSaved || !navigator.sendBeacon) { return; }
+    var s = current();
+    if (!E.liveSpins(s).length) { return; }
+    try {
+      if (navigator.sendBeacon(target, new Blob([payload(s)], { type: "text/plain;charset=utf-8" }))) { sentSaved = s.savedAt || ""; }
+    } catch (e) { return; }
   }
   window.setTimeout(tick, 1500);
   window.setInterval(tick, 3000);
   window.addEventListener("online", function () { retryAt = 0; tick(); });
-  window.addEventListener("pagehide", function () {
-    var s = E.parseState(HQ.store.readLocal(CFG.key));
-    if (s && (s.savedAt || "") !== sentSaved) { send(true); }
-  });
-  HQ.cloud = { send: function () { send(false); }, payload: function () { return payload(current()); } };
+  window.addEventListener("pagehide", leave);
+  HQ.cloud = {
+    send: send, payload: function () { return payload(current()); },
+    /* cho Quản lý: máy này có gửi không, lần cuối lúc nào, có đang chờ mạng không */
+    state: function () { return { on: !!target, at: sentAt, waiting: retryAt > 0 }; }
+  };
 })(window.HQ = window.HQ || {});
 
 /* Một lượt: khách chạm một trong năm bao → bao đó vào giữa, bốn bao kia lui xuống → quà thường: bao nhún lấy đà, nắp bật, quà ló đầu rồi phóng ra khỏi miệng bao, rơi xuống bục ·
@@ -3588,7 +3659,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     try { var ls = window.localStorage; ls.getItem(CFG.key); return ls; }
     catch (e) { return { getItem: function () { return null; }, setItem: function () { throw new Error("Không có bộ nhớ trên máy này"); } }; }
   })();
-  var state = E.loadState(store);
+  var state = E.opened(E.loadState(store));
   var app = { saveError: false, lastTouch: Date.now() };
   var play = null;
   var chooser = null;
@@ -3612,7 +3683,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     HQ.store.readMirror(CFG.key).then(function (raw) {
       var mirror = E.parseState(raw);
       var idle = !play || play.phase() === "idle";
-      if (mirror && saves === 0 && idle && E.newerState(state, mirror) === mirror && mirror !== state) { state = mirror; restorePending(); }
+      if (mirror && saves === 0 && idle && E.newerState(state, mirror) === mirror && mirror !== state) { state = E.opened(mirror); restorePending(); }
       E.saveState(store, state);
       app = E.assign(app, { saveError: HQ.store.atRisk() });
       render();
@@ -3820,7 +3891,12 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
       if (!(t.closest && t.closest(".hq-admin,.hq-hist-list,.hq-rcard"))) { ev.preventDefault(); }
     }, { passive: false });
     ["gesturestart", "gesturechange", "dblclick"].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { syncFromDisk(); render(); } });
+    /* Mở màn hình lên lại: máy để Content quá lâu thì về Sự kiện ngay, không đợi nhịp kiểm tra mỗi phút. */
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible") { return; }
+      syncFromDisk();
+      if (!contentIdleCheck(Date.now())) { render(); }
+    });
     /* Xoay iPad (kể cả giữa lượt) → xếp lại ngay; iOS báo kích thước mới trễ → xếp thêm 1 lần sau 350 ms. */
     var relayout = 0;
     function onResize() {
