@@ -1125,15 +1125,20 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     /* Admin 01/01/2027: tạm thời chỉ ra bốn món này, ngẫu nhiên đều nhau, khách bấm máy nào hay bao nào cũng vậy.
        Để trống [] (và first.count = 0) là chạy lại đủ luật: quà đặc biệt, quà riêng máy 15 inch, ốp sạc, nhân viên chọn quà, món Admin thêm. */
     only: ["opsac", "mocde", "mockhoalucas", "yoyo"],
-    /* Quỳnh nhờ, Admin giao 02/01/2027 (15:47): "4 lượt tiếp theo ra móc khóa con dê, các lượt kế tiếp xen kẽ bọc sạc, móc khóa Lucas, túi YOYO, móc khóa dê;
-       ưu tiên bọc sạc nhiều, xong 3-4 con dê, rồi tới móc khóa Lucas và túi YOYO". Hết đợt first thì cứ 20 lượt ra đúng chừng này món, trộn xen kẽ
-       (bọc sạc không quá 2 lượt liền, món khác không 2 lượt liền). Khách không dùng MacBook không có bọc sạc nên bốc ba món kia. null = các món đều nhau, món first thôi ra. */
-    mix: { opsac: 10, mocde: 4, mockhoalucas: 3, yoyo: 3 },
+    /* Tỉ lệ quà theo ngày: dòng có from gần nhất (không sau hôm nay) đang chạy; cứ đủ một bộ (tổng prizes) lượt thật kể từ from thì ra đúng chừng này món,
+       trộn xen kẽ (bọc sạc không quá 2 lượt liền, món khác không 2 lượt liền). Khách không dùng MacBook không có bọc sạc nên bốc ba món kia.
+       exact = món luôn ra đúng số đó trong mỗi bộ, không thiếu không dư. Đổi tỉ lệ: thêm một dòng mới có from là ngày bắt đầu. null = các món đều nhau.
+       02/01 Quỳnh nhờ, Admin giao: "ưu tiên bọc sạc nhiều, xong 3-4 con dê, rồi tới móc khóa Lucas và túi YOYO".
+       03/01 trở đi, Admin: "10 lượt quay chỉ ra 1 con dê thôi" (bọc sạc giữ một nửa như cũ, phần dê bớt ra chia cho móc khóa và YOYO). */
+    mix: [
+      { from: "2027-01-02", prizes: { opsac: 10, mocde: 4, mockhoalucas: 3, yoyo: 3 } },
+      { from: "2027-01-03", prizes: { opsac: 5, mocde: 1, mockhoalucas: 2, yoyo: 2 }, exact: "mocde" }
+    ],
     /* Admin 02/01/2027: "mặc định 6 cái đầu tiên là con ngựa, còn sau đó chỉ có yoyo và móc khóa và clicker" (con ngựa = móc khóa dê bông).
        Các lượt thật kể từ ngày from ra prize cho tới khi đủ count món, rồi món đó thôi ra; tính một lần, không lặp lại mỗi ngày.
-       Chiều 02/01 phát đủ 6, thêm đợt nữa: count 10 = 6 con buổi sáng + 4 lượt kế tiếp. Thêm nữa trong cùng đợt: tăng count.
+       Ngày 02/01 đã phát đủ 10 con (6 sáng + 4 chiều) nên tắt: để count 10 thì iPad mất dữ liệu cũ sẽ phát lại 10 con dê liền.
        Muốn phát đợt mới vào ngày khác: đổi from sang ngày của đợt đó. count = 0 là tắt, món đó lại bốc ngẫu nhiên cùng các món kia. */
-    first: { prize: "mocde", count: 10, from: "2027-01-02" },
+    first: { prize: "mocde", count: 0, from: "2027-01-02" },
     items: ["mocde", "keycap", "tui15", "opsac", "hub", "non", "wipe", "tuida", "mockhoalucas", "clicker"],
     after: ["mocde", "mockhoalucas", "clicker", "yoyo", "opsac"],
     premium: ["keycap", "hub", "non", "tuida", "wipe"],
@@ -1334,33 +1339,32 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   /* Món phát cho những lượt thật đầu tiên (CFG.first): đã ra mấy món, còn mấy món. Lượt đã hoàn tác và lượt thử không tính. */
   function isFirst(k) { return CFG.first.count > 0 && CFG.first.prize === k; }
   /* Món chỉ ra trong đợt đầu rồi thôi; có trong CFG.mix thì vẫn ra tiếp. */
-  function firstOnly(k) { return isFirst(k) && !(CFG.mix && CFG.mix[k]); }
+  function firstOnly(k) { return isFirst(k) && !(CFG.mix || []).some(function (m) { return m.prizes[k]; }); }
   function firstGiven(s) { return liveSpins(s).filter(function (x) { return isFirst(x.prize) && (x.day || "") >= CFG.first.from; }).length; }
   function firstTurn(s) { return CFG.first.count > firstGiven(s) && leftOf(CFG.first.prize, s) > 0; }
   function usualKeys(s, mac) { return CFG.after.filter(function (k) { return isOpen(k) && !firstOnly(k) && MAC.fits(k, mac, s); }); }
   function fillerKeys(s, mac) { return usualKeys(s, mac).filter(function (k) { return leftFor(k, s, mac) > 0; }); }
-  /* Các lượt thật sau khi phát đủ đợt first. */
-  function mixSpins(s) {
+  /* Dòng tỉ lệ đang chạy / sắp chạy của một ngày (CFG.mix xếp theo from tăng dần). */
+  function mixOn(day) { return (CFG.mix || []).filter(function (m) { return day >= m.from; }).slice(-1)[0] || null; }
+  function mixNext(day) { return (CFG.mix || []).filter(function (m) { return m.from > day; })[0] || null; }
+  function mixSize(mix) { return Object.keys(mix.prizes).reduce(function (a, k) { return a + mix.prizes[k]; }, 0); }
+  /* Phần còn lại của bộ lượt đang phát, đã bỏ món vừa ra để quà xen kẽ nhau. */
+  function pickMix(s, rnd, keys, mix) {
+    var size = mixSize(mix);
     var live = liveSpins(s);
-    var end = live.reduce(function (a, x, i) {
-      if (a.at >= 0 || !isFirst(x.prize) || CFG.first.from > (x.day || "")) { return a; }
-      return { n: a.n + 1, at: a.n + 1 >= CFG.first.count ? i : -1 };
-    }, { n: 0, at: -1 }).at;
-    return 0 > end ? [] : live.slice(end + 1);
-  }
-  /* Phần còn lại của bộ 20 lượt đang phát (CFG.mix), đã bỏ món vừa ra để quà xen kẽ nhau. */
-  function pickMix(s, rnd, keys) {
-    var size = Object.keys(CFG.mix).reduce(function (a, k) { return a + CFG.mix[k]; }, 0);
-    var done = mixSpins(s);
+    var done = live.filter(function (x) { return (x.day || "") >= mix.from; });
     var block = done.slice(done.length - done.length % size);
-    var tail = liveSpins(s).slice(-2).map(function (x) { return x.prize; });
-    var rest = function (k) { return Math.max(0, (CFG.mix[k] || 0) - block.filter(function (x) { return x.prize === k; }).length); };
+    var tail = live.slice(-2).map(function (x) { return x.prize; });
+    var rest = function (k) { return Math.max(0, (mix.prizes[k] || 0) - block.filter(function (x) { return x.prize === k; }).length); };
     var fresh = function (k) { return tail[tail.length - 1] !== k || (k === "opsac" && tail[0] !== k); };
+    /* món exact: sắp hết bộ mà chưa ra đủ thì ra ngay; ra đủ rồi thì không lấy bù cho món khác */
+    if (mix.exact && keys.indexOf(mix.exact) >= 0 && rest(mix.exact) >= size - block.length) { return mix.exact; }
     var due = keys.filter(rest);
     var spaced = due.filter(fresh);
     if (due.length) { return weighted(spaced.length ? spaced : due, rest, rnd); }
-    var other = keys.filter(fresh);
-    return weighted(other.length ? other : keys, function (k) { return CFG.mix[k] || 1; }, rnd);
+    var spare = keys.filter(function (k) { return k !== mix.exact; });
+    var other = spare.filter(fresh);
+    return weighted(other.length ? other : spare, function (k) { return mix.prizes[k] || 1; }, rnd);
   }
   /* Số quà thường hợp mọi máy còn lại (món chỉ hợp vài dòng máy không tính, khách khác không nhận được). */
   function fillerLeft(s) { return fillerKeys(s, "").reduce(function (a, k) { return a + Math.max(0, leftOf(k, s)); }, 0); }
@@ -1419,9 +1423,10 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     if (nextGift(s, false)) { return true; }
     return mac ? livePool(s, mac).length > 0 : MAC.LIST.some(function (m) { return livePool(s, m.id).length > 0; });
   }
-  function pickPrize(s, rnd, mac) {
+  function pickPrize(s, rnd, mac, day) {
     var pool = livePool(s, mac);
-    if (CFG.mix && CFG.only.length && pool.length > 1) { return pickMix(s, rnd, pool); }
+    var mix = CFG.only.length && pool.length > 1 ? mixOn(day || dayOf(new Date())) : null;
+    if (mix) { return pickMix(s, rnd, pool, mix); }
     return pool.length ? weighted(pool, function (k) { return isFiller(k) || MAC.isReserved(k) ? 1 : quotaLeft(k, s); }, rnd) : null;
   }
   /* DEMO (trước ngày sự kiện): đúng nhịp 4 thường + 1 đặc biệt để nhân viên chơi thử thấy luật thật; không xét kho, không trừ kho. */
@@ -1453,10 +1458,10 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
   /* ---------- một lượt chơi ---------- */
   /* → { prize, colour } hoặc null (lượt thật mà máy hết quà). */
   /* test: false = lượt thật · "demo" = nhịp 4+1 không kho · true (Content) = tỉ lệ tự nhiên */
-  function decide(s, test, rnd, force, mac) {
+  function decide(s, test, rnd, force, mac, day) {
     var forced = force && (CFG.prizes[force] || customOf(force, s)) ? force : "";
     var preview = assign(s, { spins: s.spins.filter(function (x) { return x.test; }) });
-    var prize = forced || (test === "demo" ? pickDemo(s, rnd, mac) : (test ? pickContent(preview, rnd, mac) : pickPrize(s, rnd, mac)));
+    var prize = forced || (test === "demo" ? pickDemo(s, rnd, mac) : (test ? pickContent(preview, rnd, mac) : pickPrize(s, rnd, mac, day)));
     if (!prize) { return null; }
     var ids = variantsOf("yoyo", s).map(function (v) { return v.id; });
     var colour = prize !== "yoyo" ? "" : (test ? ids[Math.floor(rnd() * ids.length)] : pickColour(s, rnd));
@@ -1515,7 +1520,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
     timeText: timeText, clampNum: clampNum, dayList: dayList, customOf: customOf, prizeOf: prizeOf, shownCustom: shownCustom, isOpen: isOpen,
     stockKeys: stockKeys, variantsOf: variantsOf, variantOf: variantOf, seedState: seedState, loadState: loadState, saveState: saveState, normalize: normalize, opened: opened, parseState: parseState, newerState: newerState, DEFAULT_STOCK: DEFAULT_STOCK,
     ledgerSum: ledgerSum, liveSpins: liveSpins, givenOf: givenOf, pendingOf: pendingOf, leftOf: leftOf, stockIn: stockIn,
-    isFiller: isFiller, isFirst: firstOnly, variantsFor: variantsFor, leftFor: leftFor, firstGiven: firstGiven, guessed: guessed, fillerKeys: fillerKeys, fillerLeft: fillerLeft, windowSpins: windowSpins, countSpins: countSpins, reservedLeft: reservedLeft, playNo: playNo, inWindow: inWindow,
+    isFiller: isFiller, isFirst: firstOnly, mixOn: mixOn, mixNext: mixNext, mixSize: mixSize, variantsFor: variantsFor, leftFor: leftFor, firstGiven: firstGiven, guessed: guessed, fillerKeys: fillerKeys, fillerLeft: fillerLeft, windowSpins: windowSpins, countSpins: countSpins, reservedLeft: reservedLeft, playNo: playNo, inWindow: inWindow,
     slotsLeft: slotsLeft, windowGiven: windowGiven, available: available, quotaOf: quotaOf, quotaLeft: quotaLeft, giftKeys: giftKeys,
     giftPool: giftPool, specialsLeft: specialsLeft, canPlay: canPlay, handPick: handPick, setNext: setNext, nextGift: nextGift, demoSpins: demoSpins, pickDemo: pickDemo,
     pickPrize: pickPrize, pickColour: pickColour, pickContent: pickContent, decide: decide,
@@ -2792,12 +2797,17 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
       if (ctx.isDemo()) { return "Đang <b>DEMO</b> (trước " + E.shortDay(CFG.start) + "): chơi thử, không trừ kho."; }
       return "Đang ở chế độ <b>Sự kiện</b>: khách chơi thật, trừ kho.";
     }
+    function mixText(mix, s) {
+      return "Cứ " + E.mixSize(mix) + " lượt: " + Object.keys(mix.prizes).map(function (k) { return mix.prizes[k] + " " + esc(E.prizeOf(k, s).short); }).join(", ");
+    }
     function onlyHtml(s) {
       var f = CFG.first;
+      var now = E.mixOn(ctx.today());
+      var next = E.mixNext(ctx.today());
       var nameOf = function (k) { return "<b>" + esc(E.prizeOf(k, s).name) + "</b>"; };
       var rest = CFG.only.filter(function (k) { return !E.isFirst(k); });
       var opening = f.count ? f.count + " quà đầu tiên từ " + E.shortDay(f.from) + " là " + nameOf(f.prize) + ": đã ra <b>" + Math.min(f.count, E.firstGiven(s)) + "/" + f.count + "</b>. Sau đó chỉ ra " : "Đang chỉ ra ";
-      return "<div class=\"hq-note\"><p>" + opening + rest.length + " món: " + rest.map(nameOf).join(", ") + (CFG.mix ? ". Cứ 20 lượt: " + Object.keys(CFG.mix).map(function (k) { return CFG.mix[k] + " " + esc(E.prizeOf(k, s).short); }).join(", ") + ", xen kẽ nhau. Ốp sạc chỉ ra khi còn cỡ hợp máy của khách.</p></div>" :
+      return "<div class=\"hq-note\"><p>" + opening + rest.length + " món: " + rest.map(nameOf).join(", ") + (now ? ". " + mixText(now, s) + ", xen kẽ nhau." + (next ? " Từ " + E.shortDay(next.from) + ": " + mixText(next, s).replace("Cứ", "cứ") + "." : "") + " Ốp sạc chỉ ra khi còn cỡ hợp máy của khách.</p></div>" :
         ". Khách chọn máy nào, bao nào cũng bốc ngẫu nhiên, món nào còn hàng thì cơ hội như nhau.</p></div>");
     }
     function windowHtml(s) {
@@ -3377,7 +3387,7 @@ window.__anhSan=["./tro-choi/02c1481414f98281.webp", "./tro-choi/0a671a279ad6faa
       var test = ctx.isTest();
       var demo = !ctx.isContent() && ctx.isDemo();
       var chosen = E.nextGift(S(), test);
-      var out = E.decide(S(), test && demo ? "demo" : test, Math.random, chosen || ctx.takeForce(), ctx.mac());
+      var out = E.decide(S(), test && demo ? "demo" : test, Math.random, chosen || ctx.takeForce(), ctx.mac(), ctx.today());
       if (!out) { ctx.render(); return false; }
       var made = E.recordPlay(S(), out, { id: Date.now(), day: ctx.today(), box: i, mac: ctx.mac(), chosen: !!chosen, test: test, content: ctx.isContent(), demo: demo });
       ctx.persist(made.state);

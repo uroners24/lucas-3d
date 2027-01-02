@@ -1,9 +1,9 @@
 /* Sinh bởi build_app.py. Đừng sửa tay: chạy lại python3 build_app.py. */
 window.LUCAS_APP = {
-  "built": "15:56 02/01/2027",
+  "built": "18:27 02/01/2027",
   "sections": {
     "macbook": {
-      "url": "./macbook/index.html?v=551d426a",
+      "url": "./macbook/index.html?v=e1e567da",
       "label": "MacBook",
       "pill": "auto"
     },
@@ -14,7 +14,7 @@ window.LUCAS_APP = {
     }
   },
   "game": {
-    "url": "./macbook/tet-2027-li-xi.html?v=4d0a2201",
+    "url": "./macbook/tet-2027-li-xi.html?v=3f519867",
     "until": "2027-02-13",
     "label": "Lì xì Tết",
     "title": "LÌ XÌ CÔNG NGHỆ · Mở bao là có lộc",
